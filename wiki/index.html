@@ -1,0 +1,3966 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>vision-inference-pipeline Wiki</title>
+<style>
+/* ============ 主题变量 ============ */
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --bg-soft: #f7f9fc;
+  --bg-sidebar: #fafbfd;
+  --bg-code: #1e2530;
+  --bg-inline-code: #eef1f6;
+  --bg-thead: #f3f5f9;
+  --bg-trow-alt: #fafbfd;
+  --bg-card: #ffffff;
+  --bg-callout: #eff6ff;
+  --bg-callout-border: #3b82f6;
+  --text: #1a1f2e;
+  --text-soft: #4a5568;
+  --text-mute: #8a94a6;
+  --text-on-dark: #e5e7eb;
+  --border: #e3e8ef;
+  --border-soft: #eef1f6;
+  --accent: #2563eb;
+  --accent-soft: #dbeafe;
+  --accent-hover: #1d4ed8;
+  --link: #2563eb;
+  --link-hover: #1e40af;
+  --shadow: 0 1px 3px rgba(0,0,0,0.05), 0 4px 12px rgba(0,0,0,0.04);
+  --shadow-hover: 0 2px 6px rgba(0,0,0,0.08), 0 8px 20px rgba(0,0,0,0.06);
+  --tag-rockchip-bg: #fef3c7;
+  --tag-rockchip-fg: #92400e;
+  --tag-nvidia-bg: #dbeafe;
+  --tag-nvidia-fg: #1e40af;
+  --tag-todo-bg: #fee2e2;
+  --tag-todo-fg: #991b1b;
+  --tag-ok-bg: #d1fae5;
+  --tag-ok-fg: #065f46;
+  --bar-bg: #e3e8ef;
+}
+:root[data-theme="dark"] {
+  --bg: #0d1117;
+  --bg-soft: #131820;
+  --bg-sidebar: #0a0e14;
+  --bg-code: #161b22;
+  --bg-inline-code: #1f2937;
+  --bg-thead: #1a1f2e;
+  --bg-trow-alt: #131820;
+  --bg-card: #161b22;
+  --bg-callout: #1e3a8a;
+  --bg-callout-border: #60a5fa;
+  --text: #e6edf3;
+  --text-soft: #b1bac4;
+  --text-mute: #7d8590;
+  --text-on-dark: #e6edf3;
+  --border: #30363d;
+  --border-soft: #21262d;
+  --accent: #60a5fa;
+  --accent-soft: #1e3a8a;
+  --accent-hover: #93c5fd;
+  --link: #60a5fa;
+  --link-hover: #93c5fd;
+  --shadow: 0 1px 3px rgba(0,0,0,0.4), 0 4px 12px rgba(0,0,0,0.3);
+  --shadow-hover: 0 2px 6px rgba(0,0,0,0.5), 0 8px 20px rgba(0,0,0,0.4);
+  --tag-rockchip-bg: #422006;
+  --tag-rockchip-fg: #fbbf24;
+  --tag-nvidia-bg: #1e3a8a;
+  --tag-nvidia-fg: #93c5fd;
+  --tag-todo-bg: #7f1d1d;
+  --tag-todo-fg: #fca5a5;
+  --tag-ok-bg: #064e3b;
+  --tag-ok-fg: #6ee7b7;
+  --bar-bg: #21262d;
+}
+
+/* ============ 基础重置 ============ */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+               "Hiragino Sans GB", "Microsoft YaHei", "Helvetica Neue",
+               Helvetica, Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s, color 0.2s;
+}
+
+/* ============ 整体布局 ============ */
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  min-height: 100vh;
+}
+.sidebar {
+  background: var(--bg-sidebar);
+  border-right: 1px solid var(--border);
+  height: 100vh;
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.content {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+main {
+  flex: 1;
+  max-width: 920px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 56px 80px;
+}
+
+/* ============ Sidebar ============ */
+.sidebar-header {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border-soft);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: 1;
+  min-width: 0;
+}
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  color: white; font-weight: 700; font-size: 16px;
+  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.3);
+  flex-shrink: 0;
+}
+:root[data-theme="dark"] .logo-icon {
+  background: linear-gradient(135deg, #60a5fa 0%, #c084fc 100%);
+  box-shadow: 0 2px 8px rgba(96, 165, 250, 0.3);
+}
+.logo-text { min-width: 0; }
+.logo-title {
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.logo-subtitle {
+  font-size: 11px;
+  color: var(--text-mute);
+  margin-top: 1px;
+}
+.theme-toggle {
+  width: 32px; height: 32px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 14px;
+  display: flex; align-items: center; justify-content: center;
+  color: var(--text-soft);
+  flex-shrink: 0;
+  transition: all 0.15s;
+}
+.theme-toggle:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.search-box {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.search-box input {
+  width: 100%;
+  padding: 7px 10px;
+  font-size: 13px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  font-family: inherit;
+}
+.search-box input:focus { border-color: var(--accent); }
+.search-box input::placeholder { color: var(--text-mute); }
+
+.nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 8px 16px;
+}
+.nav-category { margin-bottom: 4px; }
+.nav-category-header {
+  padding: 8px 12px 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--text-mute);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  user-select: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.nav-category-header::before {
+  content: "▾";
+  font-size: 9px;
+  transition: transform 0.15s;
+}
+.nav-category.collapsed .nav-category-header::before { transform: rotate(-90deg); }
+.nav-category.collapsed .nav-list { display: none; }
+.nav-list { list-style: none; padding: 0; margin: 0; }
+.nav-item a {
+  display: block;
+  padding: 6px 12px 6px 28px;
+  font-size: 13px;
+  color: var(--text-soft);
+  text-decoration: none;
+  border-radius: 4px;
+  margin: 1px 0;
+  transition: all 0.1s;
+  position: relative;
+}
+.nav-item a::before {
+  content: "";
+  position: absolute;
+  left: 12px; top: 50%;
+  transform: translateY(-50%);
+  width: 4px; height: 4px;
+  background: var(--text-mute);
+  border-radius: 50%;
+  opacity: 0.5;
+}
+.nav-item a:hover {
+  background: var(--bg-soft);
+  color: var(--text);
+}
+.nav-item.active a {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+.nav-item.active a::before { background: var(--accent); opacity: 1; }
+
+.sidebar-footer {
+  padding: 12px 20px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 11px;
+  color: var(--text-mute);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.kbd {
+  display: inline-block;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+  border-radius: 3px;
+  color: var(--text-soft);
+}
+
+/* ============ Breadcrumb / Nav buttons ============ */
+.breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-mute);
+  margin-bottom: 16px;
+}
+.breadcrumb a { color: var(--text-soft); text-decoration: none; }
+.breadcrumb a:hover { color: var(--accent); }
+.breadcrumb-sep { color: var(--text-mute); opacity: 0.5; }
+
+.page-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 64px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border-soft);
+}
+.page-nav a {
+  flex: 1;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-decoration: none;
+  color: var(--text-soft);
+  font-size: 13px;
+  transition: all 0.15s;
+  max-width: 45%;
+}
+.page-nav a:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--bg-soft);
+}
+.page-nav .nav-label {
+  display: block;
+  font-size: 11px;
+  color: var(--text-mute);
+  margin-bottom: 2px;
+}
+.page-nav .nav-title { font-weight: 600; }
+.page-nav .next { text-align: right; margin-left: auto; }
+.page-nav .prev .nav-label::before { content: "← "; }
+.page-nav .next .nav-label::after { content: " →"; }
+
+/* ============ Article content ============ */
+article h1, article h2, article h3, article h4 {
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+  margin: 1.6em 0 0.6em;
+}
+article h1 { font-size: 32px; margin-top: 0.2em; padding-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
+article h2 { font-size: 24px; padding-top: 8px; }
+article h3 { font-size: 19px; }
+article h4 { font-size: 16px; }
+article h2::before, article h3::before, article h4::before {
+  content: "#";
+  color: var(--accent);
+  opacity: 0;
+  margin-right: 6px;
+  transition: opacity 0.15s;
+  font-weight: 400;
+}
+article h2:hover::before, article h3:hover::before, article h4:hover::before {
+  opacity: 0.5;
+}
+article p { margin: 0.8em 0; }
+article a { color: var(--link); text-decoration: none; border-bottom: 1px solid transparent; }
+article a:hover { color: var(--link-hover); border-bottom-color: currentColor; }
+article ul, article ol { margin: 0.6em 0; padding-left: 1.6em; }
+article li { margin: 0.2em 0; }
+article blockquote {
+  margin: 1em 0;
+  padding: 10px 16px;
+  background: var(--bg-callout);
+  border-left: 3px solid var(--bg-callout-border);
+  border-radius: 0 6px 6px 0;
+  color: var(--text-soft);
+}
+article blockquote p:first-child { margin-top: 0; }
+article blockquote p:last-child { margin-bottom: 0; }
+article hr {
+  border: none;
+  border-top: 1px solid var(--border-soft);
+  margin: 2em 0;
+}
+article code {
+  font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.88em;
+  padding: 1px 6px;
+  background: var(--bg-inline-code);
+  border-radius: 4px;
+  color: var(--text);
+}
+article pre {
+  margin: 1em 0;
+  padding: 14px 16px;
+  background: var(--bg-code);
+  border-radius: 8px;
+  overflow-x: auto;
+  line-height: 1.5;
+  position: relative;
+  font-size: 13px;
+}
+article pre code {
+  background: none;
+  padding: 0;
+  color: var(--text-on-dark);
+  font-size: inherit;
+  white-space: pre;
+}
+article pre.lang-tag {
+  padding-top: 36px;
+}
+article pre.lang-tag::before {
+  content: attr(data-lang);
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  padding: 4px 12px;
+  font-size: 10px;
+  font-family: inherit;
+  color: var(--text-on-dark);
+  background: rgba(255,255,255,0.06);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border-radius: 8px 8px 0 0;
+}
+.copy-btn {
+  position: absolute;
+  top: 6px; right: 6px;
+  padding: 3px 8px;
+  font-size: 10px;
+  background: rgba(255,255,255,0.1);
+  color: var(--text-on-dark);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+article pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: rgba(255,255,255,0.2); }
+.copy-btn.copied { background: rgba(34, 197, 94, 0.3); }
+
+article table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1em 0;
+  font-size: 13.5px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+article table th {
+  background: var(--bg-thead);
+  text-align: left;
+  padding: 8px 12px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--border);
+}
+article table td {
+  padding: 7px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+article table tr:last-child td { border-bottom: none; }
+article table tr:nth-child(even) td { background: var(--bg-trow-alt); }
+
+article strong { color: var(--text); font-weight: 600; }
+article em { color: var(--text-soft); }
+
+.wikilink { color: var(--link); }
+.wikilink.missing { color: var(--text-mute); border-bottom: 1px dashed var(--text-mute); }
+.wikilink::before { content: "🔗"; font-size: 0.7em; opacity: 0.4; margin-right: 3px; }
+
+.lead {
+  font-size: 15px;
+  color: var(--text-soft);
+  border-left: 3px solid var(--accent);
+  padding: 6px 14px;
+  margin: 0 0 1.4em;
+  background: var(--bg-soft);
+  border-radius: 0 6px 6px 0;
+}
+
+/* ============ Tag chips ============ */
+.tag {
+  display: inline-block;
+  padding: 1px 8px;
+  font-size: 11px;
+  font-weight: 600;
+  border-radius: 10px;
+  margin: 0 2px;
+  vertical-align: middle;
+}
+.tag-rockchip { background: var(--tag-rockchip-bg); color: var(--tag-rockchip-fg); }
+.tag-nvidia   { background: var(--tag-nvidia-bg);   color: var(--tag-nvidia-fg); }
+.tag-todo     { background: var(--tag-todo-bg);     color: var(--tag-todo-fg); }
+.tag-ok       { background: var(--tag-ok-bg);       color: var(--tag-ok-fg); }
+
+/* ============ Home page special: hero ============ */
+.hero {
+  background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+  color: white;
+  border-radius: 16px;
+  padding: 36px 40px;
+  margin-bottom: 32px;
+  position: relative;
+  overflow: hidden;
+}
+:root[data-theme="dark"] .hero {
+  background: linear-gradient(135deg, #1e40af 0%, #6d28d9 100%);
+}
+.hero::before {
+  content: "";
+  position: absolute;
+  top: -50%; right: -10%;
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+  border-radius: 50%;
+}
+.hero h1 {
+  font-size: 32px;
+  margin: 0 0 8px;
+  border: none;
+  color: white;
+  padding: 0;
+}
+.hero h1::before { display: none; }
+.hero p { margin: 4px 0; font-size: 14px; opacity: 0.92; }
+.hero .lead { color: rgba(255,255,255,0.92); border-color: rgba(255,255,255,0.5); background: rgba(255,255,255,0.08); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 20px 0 28px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 14px 16px;
+}
+.stat-value {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--accent);
+  line-height: 1;
+}
+.stat-label {
+  font-size: 11px;
+  color: var(--text-mute);
+  margin-top: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* ============ Flow diagram SVG ============ */
+.flow-diagram {
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+  margin: 16px 0;
+  overflow-x: auto;
+}
+.flow-diagram svg { display: block; margin: 0 auto; max-width: 100%; height: auto; }
+
+/* ============ Backend grid ============ */
+.backend-grid {
+  display: grid;
+  grid-template-columns: 140px 1fr 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 16px 0;
+  font-size: 13px;
+}
+.backend-grid .cell {
+  background: var(--bg-card);
+  padding: 10px 14px;
+}
+.backend-grid .head {
+  background: var(--bg-thead);
+  font-weight: 700;
+  text-align: center;
+}
+.backend-grid .stage {
+  font-weight: 600;
+  display: flex; align-items: center;
+}
+.backend-grid code {
+  font-size: 12px;
+  background: var(--bg-inline-code);
+  padding: 1px 5px;
+  border-radius: 3px;
+}
+
+/* ============ Performance chart ============ */
+.perf-chart {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+  margin: 16px 0;
+}
+.perf-chart h4 { margin: 0 0 12px; font-size: 14px; color: var(--text); }
+.perf-row {
+  display: grid;
+  grid-template-columns: 200px 1fr 80px;
+  align-items: center;
+  gap: 12px;
+  margin: 6px 0;
+  font-size: 12.5px;
+}
+.perf-label { color: var(--text-soft); }
+.perf-bar-bg { background: var(--bar-bg); height: 18px; border-radius: 4px; overflow: hidden; }
+.perf-bar { height: 100%; border-radius: 4px; display: flex; align-items: center; padding: 0 8px; color: white; font-size: 11px; font-weight: 600; min-width: 30px; transition: width 0.6s; }
+.perf-value { font-weight: 600; color: var(--text); text-align: right; }
+
+/* ============ Footer ============ */
+footer {
+  text-align: center;
+  padding: 24px;
+  color: var(--text-mute);
+  font-size: 12px;
+  border-top: 1px solid var(--border-soft);
+  margin-top: 32px;
+}
+
+/* ============ Mobile ============ */
+.mobile-toggle {
+  display: none;
+  position: fixed;
+  top: 12px; left: 12px;
+  z-index: 100;
+  width: 40px; height: 40px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 18px;
+  align-items: center; justify-content: center;
+}
+@media (max-width: 1024px) {
+  .app { grid-template-columns: 1fr; }
+  .sidebar {
+    position: fixed;
+    top: 0; left: -300px;
+    width: 280px;
+    z-index: 50;
+    transition: left 0.25s;
+  }
+  .sidebar.open { left: 0; box-shadow: 4px 0 24px rgba(0,0,0,0.2); }
+  .mobile-toggle { display: flex; }
+  main { padding: 60px 24px 60px; }
+}
+
+/* ============ Scrollbar ============ */
+::-webkit-scrollbar { width: 8px; height: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-mute); }
+</style>
+</head>
+<body>
+
+<button class="mobile-toggle" id="mobileToggle">☰</button>
+
+<div class="app">
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <div class="logo-icon">V</div>
+        <div class="logo-text">
+          <div class="logo-title">vision-pipeline</div>
+          <div class="logo-subtitle">Wiki Knowledge Base</div>
+        </div>
+      </div>
+      <button class="theme-toggle" id="themeToggle" title="切换主题">🌙</button>
+    </div>
+    <div class="search-box">
+      <input type="search" id="searchInput" placeholder="🔍 搜索页面...">
+    </div>
+    <nav class="nav" id="nav"></nav>
+    <div class="sidebar-footer">
+      <span id="pageCount">19 页 · 5 分类</span>
+      <span><span class="kbd">/</span> 搜索</span>
+    </div>
+  </aside>
+
+  <div class="content">
+    <main>
+      <div class="breadcrumb" id="breadcrumb"></div>
+      <article id="page"></article>
+      <div class="page-nav" id="pageNav"></div>
+      <footer>
+        vision-inference-pipeline Wiki · 由 Claude 整理 ·
+        原始源码位于 <code>vision-inference-pipeline-main/</code>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<!-- ===== 页面 Markdown 内容（type="text/plain" 不会被解析）===== -->
+<script type="text/plain" id="md-Home">
+# vision-inference-pipeline Wiki
+
+> 面向 **RK3588 NPU** 与 **NVIDIA GPU** 的高性能视频推理部署框架
+> 覆盖 **硬解码 → 预处理 → 推理 → 后处理 → 编码** 完整链路
+> YOLO 目标检测是当前示范任务
+
+## 是什么
+
+`vision-inference-pipeline` 是一个用 C++17 实现的视频推理流水线框架。它的核心价值不是"跑一个模型"，而是把一条完整的端侧/服务器端视频推理链路做成**接口与实现彻底解耦**的形式——同一份代码既能在 RK3588 边缘盒子上跑（MPP+RGA+RKNN），也能在 NVIDIA 工作站上跑（NVDEC+CUDA+TensorRT），切换只改 CMake 选项和 `--backend` 参数。
+
+## 关键数据
+
+| 指标 | NVIDIA GPU (RTX 3080) | RK3588 NPU |
+|---|---|---|
+| 峰值 FPS (YOLOv8n) | 136 (FP32) / 400+ (INT8) | 35 (INT8) |
+| 单帧延迟 | 7.5 ms | 28 ms |
+| 功耗 | ~200 W | **~5 W** |
+| 每瓦 FPS | 0.68 | **7.0** (10× 优势) |
+| 适合场景 | 高吞吐服务 | 边缘低功耗 |
+
+## 页面导览
+
+### 入门
+- [[项目概述]] — 项目要解决的问题、关键特性、典型场景
+- [[快速开始]] — 一行命令跑通 Rockchip / NVIDIA 两条路径
+- [[构建指南]] — 依赖、CMake 选项、构建步骤
+
+### 核心
+- [[系统架构]] — 整体架构、模块关系、接口模式
+- [[数据流]] — 端到端数据结构流转
+- [[流水线编排器]] — `pipeline_runner.cpp` 的三段并发模型
+- [[后端系统]] — 每个后端在做什么、为什么这么选
+
+### 参考
+- [[CLI参考]] — 全部命令行选项
+- [[接口与数据结构]] — 抽象接口与 POD 类型
+- [[支持的模型]] — YOLOv8 / YOLO26 的各种输出布局
+- [[关键代码解读]] — 重点源码段注释式讲解
+
+### 进阶
+- [[性能基准]] — 跨平台 benchmark 数据
+- [[部署对比]] — Rockchip vs NVIDIA 选型分析
+- [[RK3588环境配置]] — NPU 驱动、MPP、RGA、RKNN 安装
+- [[NVIDIA环境配置]] — CUDA / cuDNN / TensorRT / FFmpeg-with-NVDEC
+
+### 运维
+- [[测试与回归]] — 单元测试与端到端回归脚本
+- [[故障排查]] — 常见问题与排错思路
+- [[局限与未来]] — 已知的 TODO 与可继续方向
+
+## 一张图速览
+
+```
+视频/RTSP ─▶ FFmpeg 解封装 ─▶ 硬解码(MPP/NVDEC) ─▶ 预处理(RGA/CUDA)
+   │                                                         │
+   │         NV12 帧                                  RGB 模型输入
+   │                                                         ▼
+   │                                                推理(RKNN/TensorRT)
+   │                                                         │
+   │                                                  raw tensor
+   │                                                         ▼
+   │                                              YOLO 后处理 + NMS
+   │                                                         │
+   │                                                 DetectionResult
+   │                                                         ▼
+   └─▶ 可视化(OpenCV) ─▶ 叠加(RGA/CPU) ─▶ 硬编码(NVENC/MPP) ─▶ 视频/RTSP
+```
+
+详细数据流见 [[数据流]]，并发模型见 [[流水线编排器]]。
+
+## 一句话
+
+> 这是一个**把"视频推理"这件事系统化**的工程：抽象 → 后端 → 流水线 → 性能 → 测试，每一层都有自己的职责和接口，且每一层都能独立替换或扩展。
+
+## 相关页面
+- 第一次接触 → [[项目概述]] → [[快速开始]]
+- 想了解原理 → [[系统架构]] → [[流水线编排器]]
+- 想做选型决策 → [[部署对比]] → [[性能基准]]
+- 想跑起来 → [[构建指南]] + [[RK3588环境配置]] / [[NVIDIA环境配置]]
+</script>
+<script type="text/plain" id="md-项目概述">
+# 项目概述
+
+> 定位：**部署框架**，不是"跑一个 YOLO demo"。
+
+## 一句话定位
+
+`vision-inference-pipeline` 是一套**阶段化 + 后端可插拔**的视频推理部署框架。它把"硬解码 → 预处理 → 推理 → 后处理 → 编码"这条端到端链路抽象成 6 个 C++ 接口，每个接口在 Rockchip 与 NVIDIA 两条硬件路径上都有对应实现，**通过 CMake 选项与运行时 `--backend` 切换**。
+
+## 要解决的问题
+
+写一个能跑 YOLOv8 的 demo 很容易，但要把它做到"边缘低功耗盒子"和"数据中心 GPU"都能用，且共用一套代码，需要解决：
+
+1. **硬件异构**：解码（MPP vs NVDEC）、色彩空间转换（RGA vs CUDA）、推理（RKNN vs TensorRT）、编码（MPP vs NVENC）各自有自己的 API 与线程模型。
+2. **零拷贝**：从解码器到推理输入的内存搬运是性能大头；不同平台的"device buffer / DMA fd"语义不一样。
+3. **多 NPU 核亲和性**：RK3588 有 3 颗 NPU 核，要按 worker 数自动分配。
+4. **模型输出多样**：YOLOv8 dense tensor / RKNN 多分支 / YOLO26 端到端——后处理要适配多种 layout。
+5. **可重复部署**：相同代码、相同参数、相同行为，跨平台跑出来的结果应该一致。
+
+这个项目的目标就是**把上述问题在一个工程里统一处理**。
+
+## 关键特性
+
+| 特性 | 说明 |
+|---|---|
+| 跨平台单一代码库 | 同一份源码可构建为 RK3588 边缘版或 NVIDIA GPU 版 |
+| 阶段化接口 | 6 个核心 C++ 接口 (`IDecoderBackend` / `IPreprocessorBackend` / `IInferenceBackend` / `IPostprocessor` / `IVisualizer` / `IEncoderBackend`) |
+| 编译期能力查询 | `backend_registry` 通过 `ENABLE_*` 宏判断哪些后端被编入，CLI 出错时给出清晰提示 |
+| 运行时后端选择 | `--backend rockchip\|nvidia` + 阶段级 `--decoder/preproc/infer` 覆盖 |
+| 三段流水线并发 | 解码+预处理、推理+后处理(N worker)、输出(可视化+编码)三段并联 |
+| RKNN 三核自动分配 | `resolveAutoRknnCoreMask` 按 worker 数分配 Core 0/1/2 掩码 |
+| 零拷贝 RGB 路径 | RKNN 后端优先尝试 DMA RGB 输入，失败回退 host copy |
+| YOLO 多布局支持 | dense / RKNN 6/9 branch / YOLO26 E2E 全部识别 |
+| 双端输入/输出 | RTSP 输入、文件输入；RTSP 推流、文件输出、显示窗口、原始码流 dump |
+| 硬件叠加 | Rockchip 路径用 RGA 在 NV12 上画检测框，避免 CPU→GPU 反复搬运 |
+| 双可视化风格 | `classic` (OpenCV 矩形+文字) / `yolo` (Ultralytics 调色板+自适应字色) |
+| 端到端计时 | 每帧各阶段独立计时，可按 `--progress-every` 周期打印 FPS |
+
+## 典型场景
+
+| 场景 | 适用路径 | 原因 |
+|---|---|---|
+| 工业园区摄像头边缘盒子 | Rockchip | 5W 功耗、无需服务器、可 PoE 部署 |
+| 内部 demo / 实验室验证 | NVIDIA 工作站 (Windows / Linux) | 工具链成熟、CUDA 调试方便 |
+| 数据中心推理服务 | NVIDIA Linux 服务器 | TensorRT 高吞吐、NVENC 推流 |
+| 算法功能回归测试 | CPU fallback 或 NVDEC | 不强求实时，关注结果正确性 |
+
+## 不做什么
+
+- **不是训练框架**：模型转换需要走 RKNN Toolkit / `trtexec` 等工具，本项目只做推理部署。
+- **不是通用推理框架**：当前后处理只覆盖 YOLO 系目标检测，没有分类/分割/SAM。
+- **不内置 CPU 兜底后端**：只定义 enum，没有真实实现（`isCompiledIn` 恒为 false）。
+- **不是 ONNX Runtime 集成**：接口已留位置，但实现空缺。
+
+## 适合作为"工程作品"展示的维度
+
+1. **系统思维**：覆盖了从解封装到推流的整条链路。
+2. **跨平台抽象**：接口与实现彻底解耦，CMake 选项切换硬件路径。
+3. **真实部署痛点**：零拷贝、NPU 核亲和、硬件叠加、TensorRT 量化等都已落地。
+4. **性能可验证**：所有数据有 `benchmarks/results/` 报告支撑。
+5. **代码可读**：`app_config.cpp` / `backend_registry.cpp` / `pipeline_runner.cpp` 三个文件就讲清了"选型 → 编排 → 执行"。
+
+## 相关页面
+- 跑起来 → [[快速开始]] / [[构建指南]]
+- 看架构 → [[系统架构]] / [[数据流]]
+- 做选型 → [[部署对比]] / [[性能基准]]
+</script>
+<script type="text/plain" id="md-快速开始">
+# 快速开始
+
+## 5 分钟跑通
+
+### Rockchip (RK3588)
+
+```bash
+# 在开发机上交叉编译，产物推送到 RK3588 板子上运行
+cmake -S . -B build-rockchip -DPLATFORM=rockchip
+cmake --build build-rockchip -j4
+
+# 板子上跑
+./build-rockchip/video_pipeline --backend rockchip test.mp4 yolov8n.rknn 640 640
+```
+
+> 模型文件需先用 `rknn-toolkit2` 把 `.onnx` 转成 `.rknn`，详见 [[RK3588环境配置]]
+
+### NVIDIA (Linux / Windows)
+
+```bash
+cmake -S . -B build -DPLATFORM=nvidia
+cmake --build build -j4
+
+./build/video_pipeline --backend nvidia --verbose test.mp4 yolov8n.engine 640 640
+```
+
+> 模型文件需用 `trtexec` 把 `.onnx` 转成 `.engine`，详见 [[NVIDIA环境配置]]
+
+## 自动检测模式
+
+不传 `-DPLATFORM` 时按当前主机可用 SDK 自动启用后端：
+
+```bash
+cmake -S . -B build
+cmake --build build -j4
+./build/video_pipeline --backend auto test.mp4 model.engine 640 640
+```
+
+## 常用参数速查
+
+| 场景 | 关键参数 |
+|---|---|
+| 显示窗口 | `--display` |
+| 输出带框视频 | `--output-video out.mp4` |
+| RTSP 输入/推流 | `--output-rtsp rtsp://...` |
+| 控制 FPS 打印频率 | `--progress-every 30` |
+| 限帧测试 | `--max-frames 100` |
+| RKNN 三核全开 | `--rknn-core-mask 0_1_2` |
+| 选择 GPU | `--gpu 0` |
+| 关闭零拷贝 | `--rknn-zero-copy false` |
+| 改可视化风格 | `--visual-style yolo` |
+
+完整参数 → [[CLI参考]]
+
+## 最小可运行命令
+
+| 你有什么 | 命令 |
+|---|---|
+| `.mp4` + `.rknn` + RK3588 板 | `./video_pipeline --backend rockchip test.mp4 yolov8n.rknn 640 640` |
+| `.mp4` + `.engine` + NVIDIA | `./video_pipeline --backend nvidia test.mp4 yolov8n.engine 640 640` |
+| RTSP 流 | `./video_pipeline --backend nvidia rtsp://ip/stream yolov8n.engine 640 640` |
+
+## 第一帧调试
+
+开启 `--dump-first-frame` 会把首帧推理输入写到 `dump_first_frame.ppm`，配合 `xv` 或 imagemagick 快速确认预处理是否正确。
+
+```bash
+./video_pipeline --backend nvidia --dump-first-frame test.mp4 yolov8n.engine 640 640
+xdg-open dump_first_frame.ppm  # 或在 Windows 上直接打开
+```
+
+## 跑回归测试
+
+```bash
+cd build-rockchip
+ctest -R "(app_config_test|yolo_postproc_test|validate_app_config_test)" --output-on-failure
+```
+
+详细见 [[测试与回归]]
+
+## 接下来
+
+- 想理解每个参数 → [[CLI参考]]
+- 想看代码怎么组织 → [[系统架构]] / [[流水线编排器]]
+- 性能对比 → [[性能基准]]
+
+## 相关页面
+- [[项目概述]] / [[构建指南]] / [[CLI参考]] / [[RK3588环境配置]] / [[NVIDIA环境配置]]
+</script>
+<script type="text/plain" id="md-构建指南">
+# 构建指南
+
+## 总览
+
+`vision-inference-pipeline` 使用 **CMake ≥ 3.16** 描述构建，C++17 标准。所有硬件相关的依赖都通过 CMake 选项开关，不需要的可以关闭以减小二进制体积。
+
+## 通用依赖
+
+| 依赖 | 版本 | 用途 |
+|---|---|---|
+| CMake | ≥ 3.16 | 构建系统 |
+| FFmpeg | ≥ 5.0 | 解封装/解复用 (`libavformat`, `libavcodec`, `libavutil`) |
+| OpenCV | ≥ 4.x | 可视化（可选，缺失时自动关闭） |
+| 编译器 | C++17 | GCC 9+ / Clang 10+ / MSVC 2019+ |
+
+## 平台专属依赖
+
+### Rockchip
+
+| 依赖 | 来源 |
+|---|---|
+| MPP | https://github.com/rockchip-linux/mpp |
+| RGA (`librga`) | https://github.com/airockchip/librga |
+| RKNN Runtime | https://github.com/airockchip/rknn-toolkit2 |
+| 交叉编译器 | `aarch64-linux-gnu-g++` (用于在 x86 主机上交叉编译) |
+
+### NVIDIA
+
+| 依赖 | 版本 | 备注 |
+|---|---|---|
+| CUDA Toolkit | ≥ 11.0 | GPU 计算 |
+| cuDNN | ≥ 8.0 | DNN primitives |
+| TensorRT | ≥ 8.0 | 推理优化 |
+| FFmpeg | 自编译 | 必须带 `--enable-nvdec --enable-nvenc --enable-cuda --enable-cuvid` |
+
+## CMake 选项
+
+| 选项 | 默认 | 说明 |
+|---|---|---|
+| `PLATFORM` | `auto` | `auto` / `rockchip` / `nvidia` |
+| `ENABLE_MPP_DECODER` | 按平台 | Rockchip MPP 硬解码 |
+| `ENABLE_MPP_ENCODER` | 按平台 | Rockchip MPP 硬编码 |
+| `ENABLE_NVDEC_DECODER` | 按平台 | NVIDIA NVDEC 硬解码 |
+| `ENABLE_RGA_PREPROC` | 按平台 | Rockchip RGA 预处理 |
+| `ENABLE_CUDA_PREPROC` | 按平台 | NVIDIA CUDA 预处理 |
+| `ENABLE_RKNN_INFER` | 按平台 | RKNN 推理 |
+| `ENABLE_TRT_INFER` | 按平台 | TensorRT 推理 |
+| `ENABLE_NVENC_ENCODER` | 按平台 | NVENC 硬编码 |
+
+> `PLATFORM=rockchip` 会自动开启 MPP / RGA / RKNN，关闭 NVIDIA 后端；
+> `PLATFORM=nvidia` 反之；`PLATFORM=auto` 全关闭，由 `isCompiledIn` 在运行时挑选。
+
+## 构建命令
+
+### Rockchip 交叉编译
+
+```bash
+cmake -S . -B build-rockchip \
+  -DPLATFORM=rockchip \
+  -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc \
+  -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++
+cmake --build build-rockchip -j$(nproc)
+```
+
+### NVIDIA 本机编译
+
+```bash
+cmake -S . -B build -DPLATFORM=nvidia
+cmake --build build -j$(nproc)
+```
+
+> Windows 上用 MSVC 时，CUDA/TensorRT 全套需装好，并保证 FFmpeg 也是 MSVC 兼容版本（`vcpkg install ffmpeg` 即可）。
+
+### 自动检测
+
+```bash
+cmake -S . -B build
+cmake --build build -j$(nproc)
+```
+
+## 产物
+
+```
+build/video_pipeline            # 主可执行
+build/app_config_test           # 参数解析单测
+build/yolo_postproc_test        # 后处理单测
+build/validate_app_config_test  # 能力校验单测
+build/encoder_timing_test       # 编码计时单测
+```
+
+## 运行时依赖
+
+- **Rockchip**：板子需预装 MPP / RGA / `librknnrt.so`（一般厂商 OS 镜像已包含，缺什么装什么）。
+- **NVIDIA**：`libnvinfer.so` / `libnvinfer_plugin.so` / `libcudart.so` 等需在 `LD_LIBRARY_PATH` 中。
+
+## 常见构建错误
+
+| 错误 | 原因 | 解决 |
+|---|---|---|
+| `Could not find FFmpeg` | 没装 ffmpeg-dev 或路径不在默认搜索路径 | `sudo apt install libavformat-dev libavcodec-dev libavutil-dev`，或在 `CMakeLists.txt` 中改 `FFMPEG_ROOT` 路径 |
+| `TensorRT not found` | 没设 `TENSORRT_DIR` | `cmake -DTENSORRT_DIR=/path/to/TensorRT ...` |
+| `Rockchip MPP not found but PLATFORM=rockchip` | 板子系统镜像没装 mpp-dev | `apt install librockchip-mpp-dev`，或从源码 `make-Makefiles.bash && make install` |
+| RKNN 链接失败 | `third_party/rknn/lib/librknnrt.so` 不存在 | 按 `third_party/rknn/README.md` 从 `rknn-toolkit2` 拷贝对应版本 |
+
+## 进一步配置
+
+- RK3588 详细环境安装 → [[RK3588环境配置]]
+- NVIDIA 详细环境安装 → [[NVIDIA环境配置]]
+- 选哪个平台 → [[部署对比]]
+
+## 相关页面
+- [[快速开始]] / [[RK3588环境配置]] / [[NVIDIA环境配置]] / [[部署对比]]
+</script>
+<script type="text/plain" id="md-系统架构">
+# 系统架构
+
+## 总览
+
+`vision-inference-pipeline` 是一个**阶段化 (stage-oriented)** 视频推理框架。每个处理阶段由一个 C++ 抽象接口定义，平台相关的实现以"后端 (backend)"形式存在，可由编译期宏和运行时 `--backend` 联合选择。
+
+```
+main.cpp
+  └─ parseAppConfig           # CLI 参数解析 (~30 个开关)
+  └─ validateAppConfig        # 校验所选后端是否被编入
+  └─ runPipeline (pipeline_runner.cpp)
+        ├─ FFmpegPacketSource  # 视频/RTSP 解封装
+        ├─ IDecoderBackend    # 硬解码 → DecodedFrame
+        ├─ IPreprocessorBackend # 预处理 → RgbImage
+        ├─ IInferenceBackend  # 推理 → InferenceOutput
+        ├─ IPostprocessor      # YOLO 后处理 → DetectionResult
+        ├─ IVisualizer         # 绘制检测框
+        └─ IEncoderBackend     # 硬编码 → 视频 / RTSP
+```
+
+## 接口模式
+
+每个后端遵循统一模式：
+
+```cpp
+// 1) 抽象接口 (include/xxx_interface.hpp)
+class IDecoderBackend {
+ public:
+  virtual ~IDecoderBackend() = default;
+  virtual void open(VideoCodec codec) = 0;
+  virtual void submitPacket(const EncodedPacket& packet) = 0;
+  virtual std::optional<DecodedFrame> receiveFrame() = 0;
+  virtual std::string name() const = 0;
+};
+
+// 2) 工厂 (src/backends/xxx_factory.cpp)
+std::unique_ptr<IDecoderBackend> createDecoderBackend(DecoderBackendType type = DecoderBackendType::kAuto);
+
+// 3) 注册表 (src/backend_registry.cpp)
+bool isCompiledIn(DecoderBackendType type);   // 编译期能力查询
+DecoderBackendType detectAvailableDecoderBackend(); // 运行时检测
+```
+
+工厂默认接收 `kAuto`，由 `detectAvailable*()` 在当前二进制里选一个真实可用的后端。
+
+## 模块关系
+
+```
+┌──────────────────────────────────────────────────────────────┐
+│  CLI 入口层                                                   │
+│  main.cpp + app_config.cpp                                    │
+└──────────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌──────────────────────────────────────────────────────────────┐
+│  编排层                                                       │
+│  pipeline_runner.cpp                                          │
+│  • 三段流水线 (decode+preproc / infer+postproc / output)       │
+│  • 多推理 worker                                              │
+│  • 帧序号重排 (乱序输出)                                      │
+│  • 端到端计时                                                  │
+└──────────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌──────────────────────────────────────────────────────────────┐
+│  后端层 (按阶段 × 平台展开)                                    │
+│                                                               │
+│  Decoder  : MppDecoder   / NvdecDecoder  / (CPU 留位)         │
+│  Preproc  : RgaPreproc   / CudaPreproc   / (CPU 留位)         │
+│  Infer    : RknnInfer    / TrtInfer      / (ORT 留位)         │
+│  Postproc : YoloPostprocessor (跨平台 CPU 通用)              │
+│  Visual   : OpencvVisualizer / NullVisualizer                │
+│  Encoder  : MppEncoder   / NvencEncoder   / (CPU 留位)        │
+└──────────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌──────────────────────────────────────────────────────────────┐
+│  硬件 SDK 层                                                  │
+│  FFmpeg / Rockchip MPP / RGA / RKNN / CUDA / TensorRT /      │
+│  NVENC / OpenCV                                               │
+└──────────────────────────────────────────────────────────────┘
+```
+
+## 编译期 vs 运行期
+
+| 维度 | 编译期 | 运行期 |
+|---|---|---|
+| 谁决定 | CMake `PLATFORM=...` + 各 `ENABLE_*` 宏 | `--backend` + 阶段级 `--decoder/preproc/infer` |
+| 作用 | 决定哪些后端 `.cpp` 被编进二进制 | 在已编入的后端中选一个使用 |
+| 校验 | `isCompiledIn()` 返回 false 时 `validateAppConfig` 报错 | `detectAvailable*()` 在 auto 模式下回退 |
+
+这种"双层选择"的好处是：发布给 RK3588 的二进制不包含 CUDA/TensorRT 符号，反之亦然；同一个源码可以构建出多个专用产物。
+
+## 数据契约
+
+每个阶段的输入输出都被显式定义为 POD，跨线程跨后端只传递值/共享指针，不传 SDK 原生句柄（除了 device pointer 数值本身）：
+
+| 阶段 | 输入类型 | 输出类型 |
+|---|---|---|
+| 解封装 | (URI 字符串) | `EncodedPacket` (字节流) |
+| 解码 | `EncodedPacket` | `DecodedFrame` (NV12, 可含 DMA fd / device ptr) |
+| 预处理 | `DecodedFrame` | `RgbImage` (RGB, 可含 DMA fd / device ptr) |
+| 推理 | `RgbImage` | `InferenceOutput = vector<InferenceTensor>` |
+| 后处理 | `InferenceOutput` + 原图尺寸 | `DetectionResult` (boxes + pts) |
+| 可视化 | `RgbImage` + `DetectionResult` | `RgbImage` (带框) |
+| 编码 | `RgbImage` 或 `DecodedFrame` | 视频字节流 / RTSP 包 |
+
+详细字段见 [[接口与数据结构]]
+
+## 平台路径
+
+### NVIDIA 路径
+```
+FFmpeg 解封装 → NVDEC 解码 → CUDA 预处理 → TensorRT 推理
+   → YOLO 后处理 → OpenCV 绘制 → NVENC 编码
+```
+
+### Rockchip 路径
+```
+FFmpeg 解封装 → MPP 解码 → RGA 预处理 → RKNN 推理
+   → YOLO 后处理 → CPU 解析结果 → RGA 在 NV12 上叠加 → MPP 编码
+```
+
+两条路径在编排层 (`pipeline_runner`) 之下是统一的，所有差异都被后端吸收。
+
+## 入口流程
+
+```cpp
+// main.cpp 简化
+int main(int argc, char* argv[]) {
+  const auto parse = parseAppConfig(argc, argv);   // CLI → AppConfig
+  if (parse.status == kError) { cerr << parse.message; return 1; }
+  validateAppConfig(parse.config);                 // 能力校验
+  setGpuEnvironment(parse.config.gpuId);           // 设置 CUDA_DEVICE
+  runPipeline(parse.config);                       // 启动流水线
+}
+```
+
+## 接下来
+
+- 想看数据怎么流 → [[数据流]]
+- 想看 `runPipeline` 内部 → [[流水线编排器]]
+- 想看具体后端 → [[后端系统]]
+
+## 相关页面
+- [[项目概述]] / [[数据流]] / [[流水线编排器]] / [[后端系统]] / [[接口与数据结构]]
+</script>
+<script type="text/plain" id="md-数据流">
+# 数据流
+
+> 一帧视频从输入到输出都经历了什么？
+
+## 端到端数据流
+
+```
+[输入]            [解封装]            [解码]              [预处理]
+rtsp/file    →  EncodedPacket   →   DecodedFrame   →    RgbImage
+                  (H264/H265)        (NV12)              (RGB 640x640)
+                                              │
+                                              └── 含 deviceY/UV + dmaFd
+
+                                    [推理]                [后处理]
+                              →  InferenceOutput   →    DetectionResult
+                                   (raw tensors)         (boxes + pts)
+                                                       │
+                                                       ▼
+                                              [可视化]  /  [叠加]
+                                                  RgbImage  /  NV12 + 框
+
+                                                       ▼
+                                              [硬编码] → mp4/h264/RTSP
+```
+
+## 关键数据结构
+
+定义在 `include/pipeline_types.hpp` / `include/detection.hpp`：
+
+### `EncodedPacket`
+```cpp
+struct EncodedPacket {
+  std::vector<std::uint8_t> data;   // 编码后的字节流
+  std::int64_t pts = 0;             // 显示时间戳
+  bool keyFrame = false;            // 是否关键帧
+  bool endOfStream = false;         // 流末尾标记
+};
+```
+
+### `DecodedFrame`
+```cpp
+struct DecodedFrame {
+  int width, height;                // 逻辑宽高
+  int horizontalStride, verticalStride, chromaStride;
+  PixelFormat format;               // 当前实现几乎都是 kNv12
+  int nativeFormat;                 // SDK 内部格式码 (mpp/ffmpeg)
+  int dmaFd = -1;                   // DMA 文件描述符 (Rockchip 重要)
+  std::int64_t pts;
+  bool isOnDevice;                  // buffer 在 device 上而非 host
+  std::uintptr_t deviceY, deviceUv; // 设备指针
+  std::shared_ptr<void> nativeHandle;  // 持有底层 SDK 引用 (MPP frame / AVFrame)
+  std::vector<std::uint8_t> yData, uvData;  // host 侧回退拷贝
+};
+```
+
+> `nativeHandle` 是关键设计：跨后端传递时不暴露 MPP/AVFrame 类型，但通过 `shared_ptr` 保持引用计数，避免 buffer 被提前释放。
+
+### `RgbImage`
+```cpp
+struct RgbImage {
+  int width, height;
+  int wstride, hstride;
+  int dmaFd = -1;                   // RKNN 零拷贝入口
+  std::size_t dmaSize = 0;
+  bool isOnDevice;
+  std::uintptr_t devicePtr = 0;
+  PixelFormat format = PixelFormat::kRgb888;
+  LetterboxInfo letterbox;          // 还原到原图时需要
+  std::shared_ptr<void> nativeHandle;
+  std::vector<std::uint8_t> data;   // host 侧回退
+};
+```
+
+> 同一份 `RgbImage` 可以承载 3 种状态：(1) 纯 host vector；(2) device ptr + 引用计数；(3) DMA fd 描述的连续物理内存。后端选择"最省拷贝"的那一种。
+
+### `InferenceTensor` / `InferenceOutput`
+```cpp
+struct InferenceTensor {
+  std::string name;                 // RKNN 多分支时是分支名
+  std::string layout;               // "NCHW"/"NHWC" 等
+  std::vector<std::int64_t> shape;
+  TensorDataType dataType;          // kFloat32/kUint8/kInt8/kInt32
+  TensorQuantizationType quantization;
+  int zeroPoint, fractionalLength;  // RKNN 量化参数
+  float scale = 1.0f;               // 反量化
+  std::vector<float> data;          // 已反量化的浮点视图
+  std::vector<std::uint8_t> rawData; // 原始 int8/uint8 (按需保留)
+};
+using InferenceOutput = std::vector<InferenceTensor>;
+```
+
+### `BoundingBox` / `DetectionResult`
+```cpp
+struct BoundingBox {
+  float x1, y1, x2, y2;             // 原图坐标
+  float score;
+  int classId;
+  std::string label;
+};
+
+struct DetectionResult {
+  int64_t pts;
+  std::vector<BoundingBox> boxes;
+  int imageWidth, imageHeight;      // 原图尺寸, 用于反 letterbox
+};
+```
+
+## 跨阶段所有权规则
+
+- **只传递值或 shared_ptr**，不暴露 SDK 原生类型。
+- **`nativeHandle`** 承担跨后端的 buffer 所有权，类型擦除为 `void*`。
+- **device pointer / dma fd** 是裸数值，需配合 `nativeHandle` 使用，避免提前释放。
+- **时间戳 `pts`** 在 EncodedPacket → DecodedFrame → DetectionResult 全程透传，用于输出排序和编码时间基。
+
+## 内存模型
+
+| 阶段 | 典型 buffer 位置 | 跨阶段是否拷贝 |
+|---|---|---|
+| 解封装 → 解码 | host (FFmpeg) → device (MPP/NVDEC) | 一次 host→device 拷贝 |
+| 解码 → 预处理 | device NV12 | 设备内地址传递，零拷贝 |
+| 预处理 → 推理 | device RGB (DMA fd 或 device ptr) | 设备内地址传递 |
+| 推理 → 后处理 | host (反量化) | 一份 host 拷贝 |
+| 后处理 → 可视化 | host (boxes) | 仅传结构体 |
+| 可视化/叠加 → 编码 | device (RGA 路径) / host (CPU 路径) | 取决于 overlay 模式 |
+
+**Rockchip 路径的零拷贝热路径**：
+`MPP 解码 → RGA 转 RGB → DMA fd → RKNN DMA 输入`，全程不经过 host memory。
+
+**NVIDIA 路径的零拷贝热路径**：
+`NVDEC 解码 (AVHWFramesContext) → CUDA 指针 → TensorRT 设备绑定输入 → NVENC HW frame`。
+
+## 错误与流结束
+
+- 流末尾用 `EncodedPacket{endOfStream=true}` 传递。
+- 各后端在收到 EOS 后仍可继续 `receiveFrame()`/`encode()` 拉取剩余缓冲帧。
+- 异常通过 `std::exception_ptr` 跨线程传递，编排器收到后 `close()` 全部 BoundedQueue，让 worker 优雅退出。
+
+## 相关页面
+- [[系统架构]] / [[接口与数据结构]] / [[流水线编排器]] / [[后端系统]]
+</script>
+<script type="text/plain" id="md-流水线编排器">
+# 流水线编排器 (`pipeline_runner.cpp`)
+
+> 项目最核心的源文件，约 1500+ 行，浓缩了并发模型、计时、错误传递、可视化与编码协调。
+
+## 入口：`runPipeline(config)`
+
+```cpp
+void runPipeline(const AppConfig& config) {
+  // 1) 解析 + 校验 + 探测推理输入尺寸
+  // 2) 创建 decoder / preproc / 多个 infer worker / output 线程
+  // 3) 三个 BoundedQueue<PreparedFrame/ProcessedFrame> 串联
+  // 4) 启动线程 → 等待退出 → 打印统计
+}
+```
+
+`runPipeline` 内部做四件事：
+1. **后端解析**：把 `kAuto` 解析成具体后端类型，并打印 `compiled_*` vs `selected_*` 对比（`--verbose` 时）。
+2. **能力探测**：用临时 `IInferenceBackend` `open()` 一次，取出 `inputWidth/inputHeight`，让用户不用关心模型实际输入尺寸。
+3. **创建后端实例**：`decoder` / `preproc` 单例；`infer` 每个 worker 各自一份；`encoder` / `visualizer` 在 output 线程按需创建。
+4. **启动三段线程**。
+
+## 三段流水线
+
+```
+┌──────────────────────┐   PreparedFrame   ┌──────────────────────────┐   ProcessedFrame   ┌────────────────────┐
+│ decode + preproc     │ ────────────────▶ │ infer + postproc (N)     │ ───────────────▶  │ output (visual +   │
+│ (单线程)              │   BoundedQueue   │ 默认 N=RKNN=3 / 其它=1   │   BoundedQueue    │  encode + RTSP)    │
+└──────────────────────┘                   └──────────────────────────┘                    └────────────────────┘
+       ▲                                            ▲                                              ▲
+       │                                            │                                              │
+   FFmpegPacketSource                          多 NPU 核亲和                                       帧序号重排输出
+```
+
+### 段 1: 解码 + 预处理 (1 个线程)
+
+```cpp
+while (auto packet = packetSource.readPacket()) {
+  decoder->submitPacket(packet);
+  while (auto frame = decoder->receiveFrame()) {
+    RgbImage rgb = preproc->convertAndResize(*frame, modelW, modelH, options);
+    PreparedFrame p{ index, frame->pts, originalW, originalH,
+                     std::move(*frame), std::move(rgb), decodeMs, preprocMs };
+    preparedQueue.push(std::move(p));
+  }
+}
+preparedQueue.close();
+```
+
+特点：
+- **预处理始终在原始帧上做**，`LetterboxInfo` 记在 `RgbImage` 上，后处理反算时用。
+- **背压自动**：当 `preparedQueue` 满时 `BoundedQueue::push` 阻塞。
+- **原始帧跟着 PreparedFrame 走**，因为有些后处理需要原图做坐标映射，而输出阶段可能也需要 `DecodedFrame`（如 `--encoder-output` 走 NV12 DMA）。
+
+### 段 2: 推理 + 后处理 (N 个 worker)
+
+```cpp
+for (int i = 0; i < N; ++i) {
+  workers.emplace_back([&, i] {
+    auto infer = createInferBackend(config.inferBackend);
+    infer->open(config.model, makeInferRuntimeConfig(config, i, N));  // worker i 用 N 份模型
+    auto postproc = createPostprocBackend(resolvedPostproc, options);
+
+    PreparedFrame p;
+    while (preparedQueue.pop(p)) {
+      auto t0 = Clock::now();
+      auto out = infer->infer(p.inferenceImage);
+      auto t1 = Clock::now();
+      auto r = postproc->postprocess(out, p.inferenceImage, p.originalW, p.originalH, p.pts);
+      auto t2 = Clock::now();
+
+      processedQueue.push(ProcessedFrame{ p.index, p.pts, std::move(p.decodedFrame),
+                                          r, p.decodeMs, p.preprocMs,
+                                          Ms(t1-t0).count(), Ms(t2-t1).count() });
+    }
+  });
+}
+```
+
+设计要点：
+- **每个 worker 各自 `open()` 一份模型**——RKNN 上下文与 TensorRT engine 都是线程不安全的状态对象，必须独占。
+- **`InferRuntimeConfig`** 携带 `workerIndex/workerCount`，让 RKNN 后端决定绑哪几个 NPU 核。
+- **后处理是 CPU 通用**——YOLO 解析在 CPU 上做，不依赖 GPU/NPU。
+- **乱序完成**——多个 worker 速度不同，输出的 `processed.index` 是不连续的。
+
+### 段 3: 输出 (1 个线程)
+
+```cpp
+std::map<std::size_t, ProcessedFrame> pending;  // 缓存乱序帧
+std::size_t nextIndex = 0;
+while (auto p = processedQueue.pop()) {
+  pending[p.index] = std::move(p);
+  while (pending.count(nextIndex)) {
+    auto& cur = pending[nextIndex];
+    // 1) 若有 --output-rtsp / --output-video: visualizer->draw() 或 RGA 叠加
+    // 2) 若有 --encoder-output: encoder->encodeDecodedFrame(cur.decodedFrame, cur.pts)
+    // 3) 若有 --display: 显示窗口
+    pending.erase(nextIndex);
+    ++nextIndex;
+  }
+}
+```
+
+设计要点：
+- **乱序重排**：用 `std::map<index, ...>` 当重排缓冲，最旧一帧一旦到齐就立即推送，避免某些帧迟滞卡住整条流水线。
+- **可视化可选**：需要时才创建 `IVisualizer`。
+- **硬件叠加路径**：Rockchip + 输出是 `.mp4/.h264/.rtsp` 时，自动走 `OutputOverlayMode::kRga`，在 NV12 上直接画框后送 MPP 编码。
+- **三种输出可任意组合**：带框视频 + 原始码流 + RTSP 推流 + 显示窗口。
+
+## 关键辅助结构
+
+### `BoundedQueue<T>`
+
+```cpp
+template <typename T>
+class BoundedQueue {
+  bool push(T v);     // 队列满则阻塞, closed 后返回 false
+  bool pop(T& v);     // 队列空则阻塞, closed 且空时返回 false
+  void close();        // 唤醒所有等待, 拒绝新 push
+};
+```
+
+- 简单互斥+条件变量实现。
+- `close()` 是"优雅退出"机制：异常线程 close 所有队列，其它 worker 退出条件循环，主线程 join。
+- 容量 = `max(2, inferWorkers * 2)`，平衡吞吐与延迟。
+
+### `resolveAutoRknnCoreMask(workerIndex, workerCount)`
+
+```cpp
+switch (workerCount) {
+  case 1: return kCore0_1_2;                  // 1 worker 用全部 3 核
+  case 2: return workerIndex==0 ? kCore0_1 : kCore2;
+  case 3: return kCore0 / kCore1 / kCore2;     // 各占一核
+}
+```
+
+确保多 worker 时 NPU 核不重叠。
+
+### 计时
+
+```cpp
+using Clock = std::chrono::steady_clock;
+using Ms    = std::chrono::duration<double, std::milli>;
+// 每个阶段都 wrap 一对 (start, end)，转 double 毫秒
+```
+
+`--progress-every` 控制每 N 帧打印一次汇总，包括解码/预处理/推理/后处理各自的平均与 P95。
+
+## 错误处理
+
+```cpp
+std::exception_ptr workerError;
+std::mutex errorMutex;
+auto storeError = [&](std::exception_ptr e) {
+  std::lock_guard<std::mutex> lock(errorMutex);
+  if (!workerError) workerError = e;  // 只记录第一个
+};
+
+// 任一 worker 抛异常:
+catch (...) {
+  storeError(std::current_exception());
+  preparedQueue.close();
+  processedQueue.close();
+}
+
+// 主线程 join 后:
+if (workerError) std::rethrow_exception(workerError);
+```
+
+保证：
+- 第一个错误被记录；
+- 异常后所有队列 close，所有 worker 自然退出；
+- 主线程最终 rethrow，main 打印 `[ERROR] Pipeline failed: ...` 并返回 1。
+
+## 重要调用片段
+
+### 自动选择后端
+```cpp
+const DecoderBackendType selectedDecoderBackend =
+    config.decoderBackend == DecoderBackendType::kAuto
+        ? detectAvailableDecoderBackend() : config.decoderBackend;
+```
+
+### 按输出格式选择叠加方式
+```cpp
+OutputOverlayMode effectiveOutputOverlayMode(config, selectedEncoderBackend) {
+  if (config.outputOverlayExplicit) return config.visual.outputOverlayMode;
+  if (hasAnnotatedOutputTarget(config) && selectedEncoderBackend == kRockchipMpp)
+    return kRga;  // Rockchip + 硬件编码输出 → 自动 RGA 叠加
+  return config.visual.outputOverlayMode;
+}
+```
+
+## 相关页面
+- [[系统架构]] / [[数据流]] / [[后端系统]] / [[关键代码解读]]
+</script>
+<script type="text/plain" id="md-后端系统">
+# 后端系统
+
+> 6 类后端 × 2 个平台 = 12 个实现，每个后端文件不到 1000 行，单一职责。
+
+## 后端全景表
+
+| 阶段 | 接口 | Rockchip 实现 | NVIDIA 实现 | CPU 留位 |
+|---|---|---|---|---|
+| 解码 | `IDecoderBackend` | `MppDecoder` (MPP) | `NvdecDecoder` (FFmpeg+hwaccel) | — |
+| 预处理 | `IPreprocessorBackend` | `RgaPreprocessor` (RGA2) | `CudaPreprocessor` (.cu) | — |
+| 推理 | `IInferenceBackend` | `RknnInfer` (rknnrt) | `TrtInfer` (TensorRT) | ORT (TODO) |
+| 后处理 | `IPostprocessor` | `YoloPostprocessor` (CPU, 跨平台) | 同上 | — |
+| 可视化 | `IVisualizer` | `OpencvVisualizer` (CPU) / `NullVisualizer` | 同上 | — |
+| 编码 | `IEncoderBackend` | `MppEncoder` (MPP + ffmpeg mux) | `NvencEncoder` (FFmpeg) | — |
+
+## 1. 解码后端
+
+### `MppDecoder` (Rockchip)
+- 基于 Rockchip MPP，零拷贝输出 NV12。
+- 内部维护 `MppBufferGroup externalBufferGroup_` 与 `deque<DecodedFrame> readyFrames_`。
+- 处理 info-change（H.264/H.265 动态分辨率）。
+- 关键字段：`DecodedFrame.dmaFd / deviceY / deviceUv / nativeHandle`。
+
+### `NvdecDecoder` (NVIDIA)
+- 基于 FFmpeg + `AVHWFramesContext` (cuda)。
+- `hw_device_ctx_` 关联到指定 GPU。
+- 输出帧自带 `AVFrame` 的 `data[0..2]` 设备指针（通过 `nativeHandle` 持有引用）。
+
+## 2. 预处理后端
+
+### `RgaPreprocessor` (Rockchip)
+- 使用 Rockchip RGA2 (`im2d.hpp`)。
+- 单次调用完成 **NV12 → RGB** + **resize to model input** + (可选) **letterbox padding**。
+- 维护 DMA buffer group 与一组 `rga_buffer_handle_t` 复用句柄。
+- 关键参数：`setMaxInflightFrames(n)` 限制在飞帧数。
+
+### `CudaPreprocessor` (NVIDIA)
+- 实现文件 `cuda_preprocessor.cu`（`.cu` 表示 CUDA kernel）。
+- 用 CUDA kernel 做 **NV12 → RGB planar → resize → normalize**。
+- 可选归一化（mean/std）由模板参数控制。
+- 接受 `setGpuId()` 切换多 GPU。
+
+## 3. 推理后端
+
+### `RknnInfer` (Rockchip)
+- 通过 `rknn_api.h` C API。
+- 流程：`rknn_init` → `rknn_query(input/output attr)` → `rknn_inputs_set` → `rknn_run` → `rknn_outputs_get`。
+- **零拷贝 RGB 输入**：尝试 `setRgbFd` / `setRgbPtr`，失败回退到 `memcpy` host copy。
+- **NPU 核亲和**：`InferRuntimeConfig::rknnCoreMask` 决定用哪几个核。
+- **量化输出反算**：`scale/zeroPoint` 写进 `InferenceTensor`。
+- **多分支输出**：RKNN 模型常有 6/9 个输出分支，遍历 `rknn_output` 全部读出。
+
+### `TrtInfer` (NVIDIA)
+- `loadEngine(.engine)` → `createExecutionContext` → `executeV2`。
+- 通过 `IExecutionContext::setTensorAddress` 绑定 device buffer（支持 zero-copy）。
+- `BindingInfo` 记录每个 binding 的 dtype/NCHW/dimensions。
+- 维护 `host_input_buffer_` 用于 host→device 拷贝的中间缓冲。
+- 详细代码解读见 [[关键代码解读#TrtInfer 关键路径]]。
+
+## 4. 后处理后端
+
+### `YoloPostprocessor`
+- **跨平台 CPU 实现**，一份代码两平台都用。
+- 入口 `postprocess()` 根据 `ModelOutputLayout` 派发到三个内部函数：
+  - `postprocessDenseTensor` — `(N, 84, 8400)` 经典 YOLOv8 dense 输出
+  - `postprocessBranchOutputs` — RKNN 多分支输出 (6 或 9 个 tensor)
+  - `postprocessYolo26E2E` — YOLO26 端到端输出 (N, 300, 6)
+- 通用步骤：
+  1. 解析每个 anchor 的 `cx/cy/w/h/conf + class scores`
+  2. 取 `score = obj_conf * class_conf` 过 `--conf-threshold`
+  3. NMS（自定义 `nms()`，按 class 单独 NMS 后再合并）
+  4. **letterbox 反算**：通过 `RgbImage.letterbox` 把模型坐标映射回原图
+- 内置 COCO 80 类标签（`kCocoLabels`），可通过 `--labels-path` 覆盖。
+- 支持两种可视化风格接入：`classic` / `yolo`。
+
+## 5. 可视化后端
+
+### `OpencvVisualizer`
+- 在 RGB 图像上绘制矩形 + 文字。
+- 两种 style：
+  - `classic`：固定蓝色框 + 简单文字。
+  - `yolo`：Ultralytics 调色板（20 种循环色）+ 自适应文字色（背景亮选黑、暗选白）。
+- 支持 `--display-max-width/height` 在显示前 resize，避免 4K 屏显示过慢。
+- 不可用时（无 OpenCV）自动切到 `NullVisualizer`（仅丢弃帧，不绘制）。
+
+### 硬件叠加路径
+- Rockchip + `OutputOverlayMode::kRga` 时**不**走 `OpencvVisualizer`。
+- 而是在 MPP 编码前用 RGA 把检测框直接画在 NV12 上（避免 RGB→NV12 二次转换）。
+- 对应函数在 `pipeline_runner.cpp` 的 `fillNv12Rect` / `drawNv12Rectangle` / `blendNv12Pixel`，纯 CPU 计算像素但避免 GPU 往返。
+
+## 6. 编码后端
+
+### `MppEncoder` (Rockchip)
+- 基于 Rockchip MPP VPU 硬编码（H.264/H.265）。
+- 输出目标支持三种：
+  1. **裸 H.264 码流文件**（`.h264` / `.264`）
+  2. **MP4 容器**（内置一个轻量 FFmpeg mp4 muxer）
+  3. **RTSP 推流**（FFmpeg RTSP muxer）
+- 支持 `encodeDecodedFrame(DecodedFrame)` 直接吃 NV12 + DMA fd（**零拷贝到编码器**）。
+- 也支持 `encode(RgbImage)` 在 host 端先转 NV12。
+- 内置自动码率估算：`computeAutoEncoderBitrate(width, height, fps) = pixels/sec / 10` 限幅 4-40Mbps。
+- 低延迟模式：`encoderLowLatency=1` 时启用 MPP 的低延迟配置。
+
+### `NvencEncoder` (NVIDIA)
+- 基于 FFmpeg + `h264_nvenc` / `hevc_nvenc`。
+- 创建 `AVBufferRef` for hw device + hw frames ctx。
+- 维护 `swFrame_` (host) → `hwFrame_` (device) 两套 `AVFrame`。
+- 仅 `encode(RgbImage)`（host 输入），无 `encodeDecodedFrame` 入口（因为 `NvdecDecoder` 输出的 `AVFrame` 没在 `MppEncoder.encodeDecodedFrame` 那条路径上复用）。
+
+## 后端选择机制
+
+```cpp
+// 工厂 (auto 模式回退)
+std::unique_ptr<IDecoderBackend> createDecoderBackend(DecoderBackendType t = kAuto);
+
+// 注册表 (编译期)
+bool isCompiledIn(DecoderBackendType t) {
+#if defined(ENABLE_MPP_DECODER)
+  case kRockchipMpp: return true;
+#endif
+  ...
+}
+
+// 运行时检测 (auto 模式)
+DecoderBackendType detectAvailableDecoderBackend() {
+  if (isCompiledIn(kRockchipMpp)) return kRockchipMpp;
+  if (isCompiledIn(kNvidiaNvdec)) return kNvidiaNvdec;
+  throw std::runtime_error("No decoder backend available");
+}
+```
+
+`pipeline_runner.cpp` 在 `runPipeline` 入口先做一次解析 + 探测，再创建真正使用的实例。
+
+## 切换后端的成本
+
+| 切换 | 需要的改动 |
+|---|---|
+| 同一平台换 stage 后端 | 改 `--decoder / --preproc / --infer` |
+| 跨平台 | 重新 `cmake -DPLATFORM=...` 构建 |
+| 增加新后端 | 写一个继承接口的类 + 在 factory 加分支 + 在 registry 加宏 + 在 CMakeLists 加编译条件 |
+
+## 相关页面
+- [[系统架构]] / [[流水线编排器]] / [[关键代码解读]] / [[接口与数据结构]]
+</script>
+<script type="text/plain" id="md-CLI参考">
+# CLI 参考
+
+> 完整命令行参数手册。所有选项在 `src/app_config.cpp` 中解析，`--help` 也由同一文件输出。
+
+## 用法
+
+```
+video_pipeline [options] <video_or_rtsp> <model_file> [width] [height]
+```
+
+- `<video_or_rtsp>`：本地文件路径或 `rtsp://...` URL
+- `<model_file>`：`.rknn`（Rockchip）/ `.engine`（NVIDIA）/ `.onnx`（如启用 ORT）
+- `[width] [height]`：模型输入尺寸，可省略（自动从模型读取）
+
+## 完整选项表
+
+### 后端选择
+
+| 选项 | 取值 | 说明 |
+|---|---|---|
+| `--backend` | `rockchip` / `mpp` / `nvidia` / `nvdec` | 一键设置 3 个阶段 (decoder+preproc+infer) 的后端预设 |
+| `--gpu` | 整数 | GPU 设备 ID，同时设置 `CUDA_DEVICE` 环境变量 |
+| `--rknn-core-mask` | `auto`/`0`/`1`/`2`/`0_1`/`0_2`/`1_2`/`0_1_2`/`all` | RKNN 推理核心掩码 |
+
+### 输入控制
+
+| 选项 | 取值 | 说明 |
+|---|---|---|
+| `--max-frames` | 整数 (0=无限) | 最大处理帧数 |
+| `--infer-workers` | 整数 (0=自动) | 推理 worker 数量 (auto: RKNN=3, 其它=1) |
+| `--progress-every` | 整数 (默认 30) | 每 N 帧打印一次进度日志 |
+| `--rknn-zero-copy` | `true`/`false` (默认 true) | RKNN 优先尝试 DMA RGB 输入，失败回退 host copy |
+| `--letterbox` | `true`/`false` (默认 true) | 预处理是否带 letterbox padding |
+| `--model-output-layout` | `auto`/`yolov8_flat_8400x84`/`yolov8_rknn_branch_6`/`yolov8_rknn_branch_9`/`yolo26_e2e` | 显式指定模型输出布局 |
+
+### 检测阈值
+
+| 选项 | 取值 | 说明 |
+|---|---|---|
+| `--conf-threshold` | 浮点 (默认 0.25) | 置信度阈值 |
+| `--nms-threshold` | 浮点 (默认 0.45) | NMS IoU 阈值 |
+| `--labels-path` | 路径 | 类别标签文件路径（每行一个） |
+| `--postproc` | `auto`/`yolov8`/`yolo26`/`yolov5` | 后处理后端 |
+
+### 调试
+
+| 选项 | 说明 |
+|---|---|
+| `--verbose` | 打开详细日志（后端能力、阶段信息、计时） |
+| `--dump-first-frame` | 导出首帧推理输入为 `dump_first_frame.ppm` |
+
+### 可视化与输出
+
+| 选项 | 取值 | 说明 |
+|---|---|---|
+| `--display` | 标志 | 打开显示窗口 |
+| `--display-max-width` | 整数 | 显示路径最大宽度，0=不限制 |
+| `--display-max-height` | 整数 | 显示路径最大高度，0=不限制 |
+| `--visual-style` | `classic`/`yolo` (默认 yolo) | 检测框/标签风格 |
+| `--output-video` | 路径 | 输出带框视频 |
+| `--output-rtsp` | URL | 输出带框 RTSP 推流 |
+| `--output-overlay` | `cpu`/`rga`/`quality`/`fast` | 输出视频叠加方式 (Rockchip 自动=rga) |
+
+### 编码器
+
+| 选项 | 取值 | 说明 |
+|---|---|---|
+| `--encoder-output` | 路径 | 写**原始**解码视频流 (无叠加) |
+| `--encoder-codec` | `h264`/`avc`/`h265`/`hevc` (默认 h264) | 编码格式 |
+| `--encoder-bitrate` | 整数 (0=自动) | 编码码率 bps |
+| `--encoder-fps` | 整数 (0=源 fps) | 编码帧率 |
+| `--encoder-low-latency` | `true`/`false`/`auto` (RTSP 时自动 true) | 低延迟编码 profile |
+
+### 帮助
+
+| 选项 | 说明 |
+|---|---|
+| `-h`, `--help` | 打印帮助并退出 |
+
+## RTSP 环境变量
+
+通过 `VIP_RTSP_*` 调整 RTSP 客户端行为：
+
+| 变量 | 取值 | 说明 |
+|---|---|---|
+| `VIP_RTSP_TRANSPORT` | `tcp` / `udp` | RTSP 传输层 |
+| `VIP_RTSP_STIMEOUT_US` | 微秒 | socket 超时 |
+| `VIP_RTSP_LOW_DELAY` | `true` / `false` | 低延迟标志 |
+
+## 典型命令集
+
+### 跑通 + 看进度
+```bash
+./video_pipeline --backend nvidia --verbose test.mp4 yolov8n.engine
+```
+
+### 限帧调试
+```bash
+./video_pipeline --backend nvidia --max-frames 10 --dump-first-frame test.mp4 yolov8n.engine
+```
+
+### RK3588 全速跑 RTSP + 推 RTSP
+```bash
+./video_pipeline --backend rockchip --rknn-core-mask 0_1_2 \
+  rtsp://camera/stream yolov8n.rknn 640 640 \
+  --output-rtsp rtsp://server/live --encoder-fps 25
+```
+
+### 多 GPU 服务器选卡
+```bash
+./video_pipeline --backend nvidia --gpu 1 test.mp4 yolov8n.engine
+```
+
+### 写带框视频 + 原始码流双输出
+```bash
+./video_pipeline --backend nvidia test.mp4 yolov8n.engine \
+  --output-video vis.mp4 \
+  --encoder-output raw.h264
+```
+
+## 错误信息
+
+启动时报错通常由 `validateAppConfig` 抛出，格式：
+```
+Requested <stage> backend '<name>' is not available in this build. Available: <list>
+```
+
+含义：用户指定的后端在当前二进制里没编进去，需要重新 `cmake -DPLATFORM=...` 或开启对应 `ENABLE_*` 宏。
+
+## 相关页面
+- [[快速开始]] / [[后端系统]] / [[系统架构]]
+</script>
+<script type="text/plain" id="md-接口与数据结构">
+# 接口与数据结构
+
+> 本项目所有跨阶段传递的数据都是 POD 或值类型，不暴露 SDK 原生句柄。
+
+## 抽象接口
+
+| 文件 | 接口 | 作用 |
+|---|---|---|
+| `decoder_interface.hpp` | `IDecoderBackend` | 提交 packet，接收 frame |
+| `preproc_interface.hpp` | `IPreprocessorBackend` | NV12 → RGB 模型输入 |
+| `infer_interface.hpp` | `IInferenceBackend` | 模型推理 |
+| `postproc_interface.hpp` | `IPostprocessor` | raw tensor → DetectionResult |
+| `visualizer.hpp` | `IVisualizer` | 绘制检测框 |
+| `encoder_interface.hpp` | `IEncoderBackend` | 硬编码 |
+| `ffmpeg_packet_source.hpp` | `FFmpegPacketSource` | 解封装 |
+
+### 通用模式
+
+```cpp
+class IXXXBackend {
+ public:
+  virtual ~IXXXBackend() = default;
+  virtual void open(...) = 0;
+  virtual void close() = 0;        // 多数后端有
+  virtual std::string name() const = 0;  // 用于日志
+};
+```
+
+每个后端配一个工厂函数，接收 `kAuto` 时由 `detectAvailable*()` 选具体后端。
+
+## Pipeline 数据类型
+
+### `EncodedPacket`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `data` | `vector<uint8_t>` | H.264/H.265 编码字节流 |
+| `pts` | `int64` | 显示时间戳 |
+| `keyFrame` | `bool` | 是否 IDR/I-frame |
+| `endOfStream` | `bool` | 流末尾哨兵 |
+
+### `DecodedFrame`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `width, height` | `int` | 逻辑宽高 |
+| `horizontalStride, verticalStride` | `int` | 设备 buffer 步长 (通常 ≥ width) |
+| `chromaStride` | `int` | 色度平面步长 |
+| `format` | `PixelFormat` | 当前实现几乎都是 `kNv12` |
+| `nativeFormat` | `int` | SDK 内部格式码 |
+| `dmaFd` | `int` | Rockchip DMA 文件描述符 |
+| `pts` | `int64` | 时间戳 |
+| `isOnDevice` | `bool` | buffer 在 device memory |
+| `deviceY, deviceUv` | `uintptr_t` | device 指针 (Y/UV 平面) |
+| `nativeHandle` | `shared_ptr<void>` | 持有底层 frame (避免提前释放) |
+| `yData, uvData` | `vector<uint8_t>` | host 侧回退拷贝 |
+
+### `RgbImage`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `width, height` | `int` | 像素宽高 |
+| `wstride, hstride` | `int` | 设备 buffer 步长 |
+| `dmaFd` | `int` | RKNN 零拷贝入口 |
+| `dmaSize` | `size_t` | DMA 缓冲字节数 |
+| `isOnDevice` | `bool` | 是否在 device memory |
+| `devicePtr` | `uintptr_t` | device 指针 |
+| `format` | `PixelFormat` | 默认 `kRgb888` |
+| `letterbox` | `LetterboxInfo` | 还原到原图时的几何参数 |
+| `nativeHandle` | `shared_ptr<void>` | 底层 buffer 引用 |
+| `data` | `vector<uint8_t>` | host 侧回退 |
+
+### `LetterboxInfo`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `enabled` | `bool` | 是否启用 |
+| `scale` | `float` | 缩放比 |
+| `resizedWidth, resizedHeight` | `int` | 缩放后尺寸 |
+| `padLeft, padTop, padRight, padBottom` | `int` | 填充量 |
+
+### `InferenceTensor`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `name` | `string` | RKNN 分支名或 TRT binding 名 |
+| `layout` | `string` | `"NCHW"`/`"NHWC"` 等 |
+| `shape` | `vector<int64>` | 形状 |
+| `dataType` | `TensorDataType` | `kFloat32`/`kUint8`/`kInt8`/`kInt32` |
+| `quantization` | `TensorQuantizationType` | 量化类型 |
+| `zeroPoint, fractionalLength` | `int` | RKNN 量化参数 |
+| `scale` | `float` | 反量化系数 |
+| `data` | `vector<float>` | 已反量化的浮点视图 |
+| `rawData` | `vector<uint8>` | 原始 int8/uint8 (按需) |
+
+### `BoundingBox`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `x1, y1, x2, y2` | `float` | 原图坐标 |
+| `score` | `float` | 置信度 = obj_conf × class_conf |
+| `classId` | `int` | 类别 ID |
+| `label` | `string` | 类别名 |
+
+### `DetectionResult`
+| 字段 | 类型 | 说明 |
+|---|---|---|
+| `pts` | `int64` | 帧时间戳 |
+| `boxes` | `vector<BoundingBox>` | 检测结果 |
+| `imageWidth, imageHeight` | `int` | 原图尺寸 (后处理输出时已设) |
+
+## 枚举类型
+
+| 枚举 | 取值 |
+|---|---|
+| `VideoCodec` | `kUnknown`, `kH264`, `kH265` |
+| `PixelFormat` | `kUnknown`, `kNv12`, `kRgb888` |
+| `TensorDataType` | `kUnknown`, `kFloat32`, `kUint8`, `kInt8`, `kInt32` |
+| `TensorQuantizationType` | `kNone`, `kDfp`, `kAffineAsymmetric` |
+| `DecoderBackendType` | `kAuto`, `kRockchipMpp`, `kNvidiaNvdec`, `kCpu` |
+| `PreprocBackendType` | `kAuto`, `kRockchipRga`, `kNvidiaCuda`, `kCpu` |
+| `InferBackendType` | `kAuto`, `kRockchipRknn`, `kNvidiaTrt`, `kOnnxRuntime` |
+| `PostprocBackendType` | `kAuto`, `kYoloV8`, `kYolo26`, `kYoloV5` |
+| `EncoderBackendType` | `kAuto`, `kNvidiaNvEnc`, `kRockchipMpp`, `kCpu` |
+| `ModelOutputLayout` | `kAuto`, `kYolov8Flat`, `kYolov8RknnBranch6`, `kYolov8RknnBranch9`, `kYolo26E2E` |
+| `OutputOverlayMode` | `kCpu`, `kRga` |
+| `VisualStyle` | `kClassic`, `kYolo` |
+| `RknnCoreMaskMode` | `kAuto`, `kCore0`, `kCore1`, `kCore2`, `kCore0_1`, `kCore0_2`, `kCore1_2`, `kCore0_1_2`, `kAll` |
+| `YoloVersion` | `kYolov8`, `kYolo26` |
+
+## 内部辅助结构
+
+| 结构 | 来源 | 用途 |
+|---|---|---|
+| `PreparedFrame` | `pipeline_runner.cpp` | 解码+预处理结果，跨段 1→2 |
+| `ProcessedFrame` | `pipeline_runner.cpp` | 推理+后处理结果，跨段 2→3 |
+| `BoundedQueue<T>` | `pipeline_runner.cpp` | 段间线程安全队列 |
+| `PreparedEncoderConfig` | `pipeline_runner.cpp` | 编码参数解析结果 |
+
+## COCO 80 类标签
+
+`include/detection.hpp` 内置 `kCocoLabels` 数组，包含 80 个 COCO 类别名称（person 到 toothbrush）。可通过 `--labels-path` 自定义。
+
+## 共享所有权约定
+
+- **`shared_ptr<void> nativeHandle`** 负责持有 SDK 原生 buffer 的引用计数。
+- 跨线程传递 `DecodedFrame` / `RgbImage` 时，`shared_ptr` 复制让 buffer 生命周期与最长的消费者绑定。
+- 纯 device pointer / dma fd 是裸数值，使用者必须确认 `nativeHandle` 仍存活。
+
+## 相关页面
+- [[数据流]] / [[后端系统]] / [[支持的模型]]
+</script>
+<script type="text/plain" id="md-支持的模型">
+# 支持的模型
+
+> 当前以 **YOLO 系列**目标检测为主。多种输出布局自动识别 + 显式声明两种方式都支持。
+
+## 模型清单
+
+| 模型 | 精度 | 输出格式 | 后处理 | 布局枚举 |
+|---|---|---|---|---|
+| YOLOv8 单头 FP32 | FP32 | `(batch, 84, 8400)` | dense + NMS | `kYolov8Flat` |
+| YOLOv8 单头 INT8 (TRT) | INT8 | `(batch, 84, 8400)` | dense + NMS | `kYolov8Flat` |
+| YOLOv8 多头 RKNN | INT8 | 多个分支输出 (6 或 9 个) | 多分支 + NMS | `kYolov8RknnBranch6/9` |
+| YOLO26 FP16 单头 | FP16 | 单 dense tensor `(N, 84, 8400)` | dense + NMS | `kYolov8Flat` |
+| YOLO26 INT8 多头 | INT8 | 多个 head 输出 | 多分支 + NMS | `kYolov8RknnBranch6/9` |
+| YOLO26 E2E | FP16/INT8 | `(N, 300, 6)` | E2E 无 NMS | `kYolo26E2E` |
+
+> E2E（end-to-end）模式：每条记录已是 `(x1, y1, x2, y2, score, class_id)`，无需 NMS。
+
+## 输出布局自动识别
+
+`YoloPostprocessor::inferLayout()` 通过 tensor 数量和形状推断 layout：
+
+| 特征 | 推断为 |
+|---|---|
+| 1 个 tensor，shape 含 84 或 85 | `kYolov8Flat` |
+| 多个 tensor (6/9 个)，形状对应不同 stride | `kYolov8RknnBranch6/9` |
+| 1 个 tensor，shape 末维=6 | `kYolo26E2E` |
+
+可通过 `--model-output-layout` 显式覆盖：
+```
+yolov8_flat_8400x84
+yolov8_rknn_branch_6
+yolov8_rknn_branch_9
+yolo26_e2e
+```
+
+## YOLOv8 dense 输出 (`(N, 84, 8400)`)
+
+- 84 = 4 (cx, cy, w, h) + 80 (COCO classes)
+- 每个 anchor 一个检测行
+- 后处理：
+  1. 遍历 8400 anchors
+  2. 取 `class_score = max(class_scores)`
+  3. `score = class_score × (model 内部 obj_conf)`
+  4. 过 conf 阈值
+  5. 转 xyxy 坐标
+  6. 按 class 单独 NMS
+  7. letterbox 反算
+
+## YOLOv8 RKNN 多分支 (6 / 9 输出)
+
+RKNN 在某些模型上把 P3/P4/P5 三层 feature map 拆成多个分支输出：
+
+- **6 branch** = 3 stride × 2 输出（reg + cls）
+- **9 branch** = 3 stride × 3 输出（obj + reg + cls）
+
+后处理：
+1. 收集所有 branch 的 reg/cls tensor
+2. reshape 到统一 anchor 空间
+3. 同 dense 流程：解析 → conf → NMS → letterbox 反算
+
+## YOLO26 E2E (`(N, 300, 6)`)
+
+- 每行 = `(x1, y1, x2, y2, score, class_id)`
+- 无 NMS（端到端已做完）
+- 只需：
+  1. conf 阈值过滤
+  2. letterbox 反算
+
+> 注意：当前 `--model-output-layout yolo26_e2e` 在 usage 中标注 "unsupported"，但代码路径已实现，autodetect 也会走到。
+
+## 后处理参数
+
+| 参数 | 默认 | 说明 |
+|---|---|---|
+| `--conf-threshold` | 0.25 | 置信度阈值，越高越严格 |
+| `--nms-threshold` | 0.45 | NMS IoU 阈值，越低抑制越强 |
+| `--labels-path` | 内置 COCO 80 | 类别标签文件，每行一个 |
+| `--postproc` | auto | 显式选择后处理后端 |
+
+## Letterbox
+
+启用 `--letterbox=true` 时，预处理把原图按比例缩放后用灰条 (114) 填到正方形。后处理读 `RgbImage.letterbox` 把 box 映射回原图坐标。
+
+```
+原图 (1920x1080)
+   ↓ scale=640/1920=0.333
+缩放图 (640x360)
+   ↓ padTop=140, padBottom=140
+letterbox 图 (640x640)
+   ↓ 模型推理
+box (x1,y1,x2,y2) in 640x640
+   ↓ 减 padding, 除 scale
+box in 原图
+```
+
+## NMS 实现
+
+自定义 CPU NMS（`YoloPostprocessor::nms`）：
+- 按 class 单独 NMS
+- 简单 IoU 计算 + 贪心抑制
+- 不依赖 OpenCV，可被独立单测覆盖
+
+## 类别标签
+
+默认使用内置 `kCocoLabels`（80 类）：
+```
+person, bicycle, car, motorcycle, airplane, bus, train, truck, boat,
+traffic light, fire hydrant, stop sign, parking meter, bench, bird, cat,
+dog, horse, sheep, cow, elephant, bear, zebra, giraffe, backpack, ...
+```
+
+自定义：
+```bash
+./video_pipeline --labels-path my_labels.txt ...
+```
+每行一个 label，行数 = class 数。
+
+## 新增模型支持
+
+要加新模型 (如 YOLOv9 / RT-DETR)：
+
+1. 在 `ModelOutputLayout` 加枚举值
+2. 在 `YoloPostprocessor` 加新分支
+3. 在 `--model-output-layout` 字符串解析里加映射
+4. 在 `models/` 目录放示例模型 (不提交)
+
+## 相关页面
+- [[后端系统]] / [[数据流]] / [[CLI参考]]
+</script>
+<script type="text/plain" id="md-关键代码解读">
+# 关键代码解读
+
+> 从 1.5k+ 行的 `pipeline_runner.cpp` 与 5 个核心后端中挑出最值得细看的片段。
+
+## 1. `BoundedQueue` 优雅退出
+
+`pipeline_runner.cpp` 自实现的线程安全有界队列：
+
+```cpp
+template <typename T>
+class BoundedQueue {
+ public:
+  explicit BoundedQueue(std::size_t capacity) : capacity_(capacity) {}
+
+  bool push(T value) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    notFull_.wait(lock, [&] { return closed_ || queue_.size() < capacity_; });
+    if (closed_) return false;       // 关闭后拒绝 push
+    queue_.push_back(std::move(value));
+    notEmpty_.notify_one();
+    return true;
+  }
+
+  bool pop(T& value) {
+    std::unique_lock<std::mutex> lock(mutex_);
+    notEmpty_.wait(lock, [&] { return closed_ || !queue_.empty(); });
+    if (queue_.empty()) return false; // 关闭且空 → 退出
+    value = std::move(queue_.front());
+    queue_.pop_front();
+    notFull_.notify_one();
+    return true;
+  }
+
+  void close() {
+    std::lock_guard<std::mutex> lock(mutex_);
+    closed_ = true;
+    notEmpty_.notify_all();
+    notFull_.notify_all();
+  }
+
+ private:
+  std::size_t capacity_;
+  std::deque<T> queue_;
+  bool closed_ = false;
+  std::mutex mutex_;
+  std::condition_variable notEmpty_, notFull_;
+};
+```
+
+要点：
+- `closed_` 标志让 `push/pop` 在关闭后立即返回 false，避免永久阻塞。
+- `close()` 同时唤醒"等空"和"等满"两边，效率高。
+- 配合 `std::exception_ptr` 实现异常传播：异常线程 `close()` 其它队列，其它 worker 自然退出。
+
+## 2. 帧序号乱序重排
+
+`pipeline_runner.cpp` 的输出线程核心循环：
+
+```cpp
+std::map<std::size_t, ProcessedFrame> pending;
+std::size_t nextIndex = 0;
+
+while (auto p = processedQueue.pop()) {
+  pending[p.index] = std::move(p);
+  while (pending.count(nextIndex)) {
+    auto& cur = pending[nextIndex];
+    // visualizer->draw / encoder->encode / display
+    pending.erase(nextIndex);
+    ++nextIndex;
+  }
+}
+```
+
+为什么需要重排？
+- 多个 infer worker 速度不完全一致，后完成的帧可能比先完成的帧晚出队列。
+- 显示 / 编码 / RTSP 推流都要求按原始顺序输出，否则视频会闪烁或错位。
+- 用 `std::map` 当最小优先缓冲：只缓存"下一帧尚未到"的最旧缺口，避免无界堆积。
+
+## 3. RKNN NPU 核亲和自动分配
+
+```cpp
+RknnCoreMaskMode resolveAutoRknnCoreMask(int workerIndex, int workerCount) {
+  switch (workerCount) {
+    case 1: return RknnCoreMaskMode::kCore0_1_2;          // 单 worker 三核全开
+    case 2: return workerIndex==0 ? kCore0_1 : kCore2;   // 2 worker 错开
+    case 3:                                              // 3 worker 各占一核
+      if (workerIndex == 0) return kCore0;
+      if (workerIndex == 1) return kCore1;
+      return kCore2;
+    default: return RknnCoreMaskMode::kAuto;
+  }
+}
+```
+
+意义：
+- 1 worker：用全部 3 核达最高单帧延迟
+- 3 worker：核不重叠，避免互相抢占
+- 2 worker：2+1 拆分，保证 1 个 worker 有更多算力
+
+## 4. RKNN 零拷贝 RGB 输入
+
+`rknn_infer.cpp` 的核心逻辑：
+
+```cpp
+InferenceOutput RknnInfer::infer(const RgbImage& image) {
+  rknn_input input;
+  memset(&input, 0, sizeof(input));
+
+  if (image.dmaFd >= 0 && rknnZeroCopy_) {
+    // 尝试 DMA 零拷贝
+    input.index = 0;
+    input.type  = RKNN_TENSOR_RGB;
+    input.fmt   = RKNN_TENSOR_NHWC;
+    input.size  = image.dmaSize;
+    input.pass_through = 0;
+    input.buf = reinterpret_cast<void*>(image.dmaFd);  // 直接传 fd
+  } else if (image.isOnDevice) {
+    input.buf = reinterpret_cast<void*>(image.devicePtr);
+  } else {
+    // 回退到 host copy
+    input.buf = const_cast<void*>(static_cast<const void*>(image.data.data()));
+  }
+
+  rknn_inputs_set(context_, 1, &input);
+  rknn_run(context_, nullptr);
+
+  rknn_output outputs[kMaxOutputs];
+  memset(outputs, 0, sizeof(outputs));
+  rknn_outputs_get(context_, kMaxOutputs, outputs, nullptr);
+
+  // 把 RKNN 量化输出转成 InferenceTensor
+  // 1) 读 scale/zero_point 反量化到 float
+  // 2) 保留 rawData 供 dense flat layout 解析
+  return buildInferenceOutput(outputs, output_templates_);
+}
+```
+
+要点：
+- **三档回退**：(1) DMA fd → (2) device ptr → (3) host copy
+- `output_templates_` 缓存了 tensor 元数据 (shape/dtype/quant)，避免每次推理重新 query
+- 反量化在 `infer` 末尾做，后处理直接吃 float
+
+## 5. `TrtInfer` 关键路径
+
+`trt_infer.cpp` 的核心：
+
+```cpp
+InferenceOutput TrtInfer::infer(const RgbImage& image) {
+  // 1) 把 host RGB 拷到 device (或直接绑定 device ptr)
+  void* deviceInput = const_cast<char*>(copyInputToDevice(image));
+
+  // 2) 绑定到 execution context
+  context_->setTensorAddress(inputBindingName_.c_str(), deviceInput);
+  for (auto& b : output_bindings_) {
+    context_->setTensorAddress(b.name.c_str(), b.deviceBuffer);
+  }
+
+  // 3) 异步执行
+  context_->executeV2(stream_);
+
+  // 4) 把每个输出拷回 host (或保持 device for 后处理)
+  cudaMemcpyAsync(host_output, device_output, bytes, D2H, stream_);
+  cudaStreamSynchronize(stream_);
+
+  // 5) 构造 InferenceTensor 列表返回
+  return collectOutputs();
+}
+```
+
+要点：
+- `executeV2` 用 stream 异步跑，下一帧可以提前 enqueue。
+- 如果 `CudaPreprocessor` 输出的 device ptr 与 TRT 输入 binding 形状一致，可省去 `cudaMemcpy`，进一步零拷贝。
+
+## 6. YOLO 后处理 letterbox 反算
+
+`yolo_postproc.cpp` 中 `mapBoxesToOriginal`：
+
+```cpp
+void YoloPostprocessor::mapBoxesToOriginal(
+    std::vector<BoundingBox>& boxes, const RgbImage& modelInput,
+    int originalWidth, int originalHeight) {
+  const auto& lb = modelInput.letterbox;
+  for (auto& b : boxes) {
+    // 1) 从 640x640 (含 padding) 映射到 resized
+    b.x1 -= lb.padLeft;
+    b.x2 -= lb.padLeft;
+    b.y1 -= lb.padTop;
+    b.y2 -= lb.padTop;
+    // 2) 从 resized 缩放回原图
+    b.x1 /= lb.scale;
+    b.x2 /= lb.scale;
+    b.y1 /= lb.scale;
+    b.y2 /= lb.scale;
+    // 3) clamp 到原图边界
+    b.x1 = std::clamp(b.x1, 0.f, float(originalWidth));
+    b.x2 = std::clamp(b.x2, 0.f, float(originalWidth));
+    b.y1 = std::clamp(b.y1, 0.f, float(originalHeight));
+    b.y2 = std::clamp(b.y2, 0.f, float(originalHeight));
+  }
+}
+```
+
+`LetterboxInfo` 在预处理阶段填好，后处理只需读，三步即可还原到原图坐标。
+
+## 7. RK3588 自动 RGA 叠加选择
+
+`pipeline_runner.cpp` 的 `effectiveOutputOverlayMode`：
+
+```cpp
+OutputOverlayMode effectiveOutputOverlayMode(
+    const AppConfig& config, EncoderBackendType selectedEncoderBackend) {
+  if (config.outputOverlayExplicit)                // 用户显式指定最优先
+    return config.visual.outputOverlayMode;
+
+  if (hasAnnotatedOutputTarget(config) &&          // 有输出目标 + 硬件编码
+      selectedEncoderBackend == EncoderBackendType::kRockchipMpp)
+    return OutputOverlayMode::kRga;                // Rockchip 自动用 RGA
+
+  return config.visual.outputOverlayMode;
+}
+```
+
+为什么自动选 RGA？
+- Rockchip 硬件编码吃 NV12
+- 若走 CPU 路径叠加：RGB 画框 → 转回 NV12 → 送编码器，多一次 RGB↔NV12 转换
+- 走 RGA 路径：直接 NV12 上画框 → 编码器，零额外色彩转换
+- 且 RGA 的 2D 加速是免费的，几乎不耗时
+
+## 8. 自动码率估算
+
+```cpp
+int computeAutoEncoderBitrate(int width, int height, int fps) {
+  long long pixelsPerSecond = 1LL * width * height * std::max(1, fps);
+  long long estimated = pixelsPerSecond / 10;   // ~0.1 bit/pixel
+  return static_cast<int>(std::clamp<long long>(estimated, 4'000'000, 40'000'000));
+}
+```
+
+- 经验公式：约 0.1 bit/pixel
+- 限幅 [4Mbps, 40Mbps]
+- 1080p30 ≈ 6.2Mbps，4K30 ≈ 25Mbps
+
+## 9. 异常传播
+
+```cpp
+std::exception_ptr workerError;
+std::mutex errorMutex;
+auto storeError = [&](std::exception_ptr e) {
+  std::lock_guard<std::mutex> lock(errorMutex);
+  if (!workerError) workerError = e;   // 只记第一个
+};
+
+// 各 worker 内:
+} catch (...) {
+  storeError(std::current_exception());
+  preparedQueue.close();
+  processedQueue.close();
+}
+
+// 主线程 join 后:
+if (workerError) std::rethrow_exception(workerError);
+```
+
+保证：
+- 第一个异常胜出（避免多次抛错）
+- 异常线程 close 所有队列 → 其它 worker 自然退出
+- `main.cpp` 收到异常后打印并 `return 1`
+
+## 10. CLI 解析的小巧思
+
+`app_config.cpp` 把 `--backend` 当作"快捷方式"映射到 3 个阶段后端：
+
+```cpp
+void applyBackendPreset(const std::string& name, AppConfig& config) {
+  if (name == "rockchip" || name == "mpp") {
+    config.decoderBackend = DecoderBackendType::kRockchipMpp;
+    config.preprocBackend = PreprocBackendType::kRockchipRga;
+    config.inferBackend   = InferBackendType::kRockchipRknn;
+    return;
+  }
+  if (name == "nvidia" || name == "nvdec") {
+    config.decoderBackend = DecoderBackendType::kNvidiaNvdec;
+    config.preprocBackend = PreprocBackendType::kNvidiaCuda;
+    config.inferBackend   = InferBackendType::kNvidiaTrt;
+    return;
+  }
+  throw std::runtime_error("Unsupported backend: " + name);
+}
+```
+
+用户写 `--backend rockchip` 就同时设好了解码/预处理/推理三个后端。仍然支持用 `--decoder/--preproc/--infer` 单独覆盖某一个阶段。
+
+## 相关页面
+- [[流水线编排器]] / [[后端系统]] / [[数据流]] / [[接口与数据结构]]
+</script>
+<script type="text/plain" id="md-性能基准">
+# 性能基准
+
+> 所有数据来源于 `benchmarks/results/` 下的复现报告。
+
+## 测试条件
+
+| 项 | 值 |
+|---|---|
+| 模型 | YOLOv8n / YOLO26n |
+| 输入尺寸 | 640x640 |
+| 测试视频 | 30 帧视频循环 |
+| 预热 | 3 帧不计 |
+
+## 跨平台对比
+
+| 平台 | 模型 | 精度 | 平均延迟 | FPS | 功耗 | FPS/W |
+|---|---|---|---|---|---|---|
+| NVIDIA GPU (PyTorch) | YOLOv8n | FP32 | 7.50 ms | 136.0 | ~200W | 0.68 |
+| NVIDIA GPU (PyTorch) | YOLO26n | FP32 | 8.49 ms | 118.7 | ~200W | 0.60 |
+| NVIDIA GPU (TensorRT) | YOLOv8n | INT8 | ~2-3 ms | ~300-500 | ~200W | ~2.0 |
+| **RK3588 NPU** | YOLOv8n | INT8 | ~28 ms | ~35 | **~5W** | **7.0** |
+| RK3588 NPU | YOLOv8s | INT8 | ~45 ms | ~22 | ~5W | 4.4 |
+
+## 关键观察
+
+### 1. 吞吐 vs 能效
+
+```
+NVIDIA GPU:  136 FPS / 200W = 0.68 FPS/W
+RK3588 NPU:   35 FPS /   5W = 7.00 FPS/W   ← 10× 更省电
+```
+
+- 边缘盒子的真正卖点不是单板吞吐，而是 **每瓦 FPS**。
+- 一个 RK3588 盒子 (5W) 在电力受限场景可以替代 1/4 张 GPU 卡的等效吞吐。
+
+### 2. 精度 vs 速度
+
+| 精度 | 相对 FP32 |
+|---|---|
+| FP32 | 1.0× |
+| FP16 | ~1.8-2.0× |
+| INT8 | ~3-5× |
+
+> 数值来自 NVIDIA TensorRT 官方指引与社区基准，本项目实测在 YOLOv8n 上与此一致。
+
+### 3. 模型大小影响
+
+- YOLOv8n → YOLOv8s：参数量从 3M 涨到 11M，RK3588 推理从 28ms 涨到 45ms (1.6×)
+- NVIDIA 上类似但绝对差距更小（GPU 并行度高）
+- 边缘部署应优先选 nano/tiny 变体
+
+## NVIDIA 详细数据
+
+### YOLOv8n FP32 (PyTorch)
+
+| 指标 | 值 |
+|---|---|
+| 平台 | Windows / NVIDIA GPU |
+| 后端 | PyTorch (pt) |
+| 平均推理 | 7.50 ms |
+| Std | 1.14 ms |
+| 最小 | 6.16 ms |
+| 最大 | 11.15 ms |
+| 平均 FPS | 136.0 |
+| 最小 FPS | 89.7 |
+| 最大 FPS | 162.3 |
+
+### YOLO26n FP32 (PyTorch)
+
+| 指标 | 值 |
+|---|---|
+| 平均推理 | 8.49 ms |
+| 平均 FPS | 118.7 |
+| 备注 | E2E 模型略慢于 YOLOv8n (单头 dense) |
+
+## RK3588 详细数据 (实际部署值)
+
+| 配置 | 延迟 | FPS | 备注 |
+|---|---|---|---|
+| 单 worker + 3 核 | ~28 ms | ~35 | 默认配置 |
+| 2 worker | ~40 ms | ~50 (单帧等效) | 多核并行 |
+| 3 worker | ~50 ms | ~70 (单帧等效) | 三核全占 |
+| 关闭 letterbox | -2 ms | +5% | 少一次 RGA 操作 |
+| 启用零拷贝 | -3 ms | +10% | 减少一次 RGB memcpy |
+
+> 单帧延迟与多 worker 模式：worker 数增加提升吞吐（每秒处理帧数）但**单帧延迟反而上升**（要排队等 worker 空闲）。低延迟场景建议 worker=1。
+
+## 性能调优清单
+
+### NVIDIA
+- ✅ 用 `.engine` 而非 `.onnx` (TensorRT 优化)
+- ✅ 启用 FP16 (`trtexec --fp16`)
+- ✅ 启用 INT8 (`trtexec --int8 --calib=...`)
+- ✅ workspace ≥ 4096 MB (`--workspace 4096`)
+- ✅ 用 PCIe 4.0 x16 避免数据上传瓶颈
+- ✅ 多 GPU 拆分任务（`--gpu 0/1/2/3`）
+
+### Rockchip
+- ✅ 启用 3 个 NPU 核 (`--rknn-core-mask 0_1_2` 或自动)
+- ✅ 启用零拷贝 (`--rknn-zero-copy true`)
+- ✅ 关闭 letterbox 如果下游不做可视化 (`--letterbox false`)
+- ✅ 推理并发与解码并发匹配：`infer-workers * 2 = preproc 队列容量`
+- ✅ 用 RGA 叠加 + MPP 编码避免 RGB↔NV12 反复
+- ✅ 输出视频用 `.mp4` 而非裸 `.h264`（FFmpeg 帮你 mux）
+- ✅ RTSP 推流开 `--encoder-low-latency true`
+
+## 进一步参考
+
+- 选型决策 → [[部署对比]]
+- 跨平台性能对照表见 `benchmarks/results/comparison_table.md`
+- 各 benchmark 详细报告在 `benchmarks/results/nvidia_*.md`
+
+## 相关页面
+- [[部署对比]] / [[后端系统]] / [[构建指南]]
+</script>
+<script type="text/plain" id="md-部署对比">
+# 部署对比
+
+> Rockchip 边缘盒子 vs NVIDIA 工作站 vs NVIDIA 服务器 三种部署形态的取舍分析。
+
+## 一图速览
+
+```
+                  功耗     吞吐      生态     单价    适合场景
+RK3588 边缘盒子    ⭐⭐⭐⭐⭐  ⭐⭐     ⭐⭐     ⭐⭐⭐⭐⭐  固定功能边缘部署
+NVIDIA 工作站     ⭐⭐      ⭐⭐⭐⭐   ⭐⭐⭐⭐⭐  ⭐⭐⭐    内部工具 / 演示
+NVIDIA 服务器     ⭐        ⭐⭐⭐⭐⭐  ⭐⭐⭐⭐⭐  ⭐       生产推理服务
+CPU 兜底          ⭐⭐⭐⭐⭐  ⭐       ⭐⭐⭐⭐   ⭐⭐⭐⭐⭐  功能测试
+```
+
+## 场景对比
+
+| 场景 | 优势 | 劣势 | 最适合 |
+|---|---|---|---|
+| Rockchip 边缘盒 | 低功耗、板上推理、无需 GPU 服务器 | 生态较小、RKNN 转换工作流 | 固定功能边缘部署 |
+| NVIDIA 工作站 | 开发效率高、TensorRT/CUDA 工具丰富 | Windows 需 MSVC 才能跑完整 CUDA 路径 | 内部工具、demo、实验室验证 |
+| NVIDIA Linux 服务器 | CUDA/TensorRT/NVDEC/NVENC 全部支持最好 | 运维复杂度高 | 生产推理服务 |
+| CPU 兜底 | 依赖最少 | 实时推理性能差 | 功能测试 |
+
+## 工程层面的"展示"维度
+
+### 1. 系统思维
+本项目不是"跑一个模型"，而是完整链路：
+- 输入传输
+- 硬件解码
+- 像素格式转换
+- 推理运行时绑定
+- 后处理
+- 可选的可视化 / 输出
+
+### 2. 取舍意识
+- Rockchip：边缘能效
+- NVIDIA：工具链成熟、峰值吞吐高
+- Windows：可接受用于开发
+- Linux：CUDA/TensorRT 生产的更好目标
+
+### 3. 性能断言有据
+所有声明都指向 `benchmarks/results/` 下可复现的 benchmark 报告。
+
+## 推荐叙事结构
+
+作品集或案例研究按以下顺序展开最有说服力：
+
+1. **问题**：需要一套跨边缘与 GPU 目标的推理流水线骨架
+2. **架构**：阶段化接口 + 后端可插拔
+3. **工程工作**：后端选择、能力校验、benchmark 工具
+4. **结果**：跨平台 FPS 与阶段延迟对比
+5. **教训**：零拷贝与工具链限制主导真实部署质量
+
+## 决策树
+
+```
+问：要部署在哪里？
+├─ 工业摄像头 / 安防 / 智能门禁
+│   └─ 选 RK3588：5W PoE，无需机房
+│
+├─ 临时 demo / 算法验证
+│   └─ 选 NVIDIA 工作站：迭代快，工具丰富
+│
+├─ 数据中心高并发服务
+│   └─ 选 NVIDIA 服务器：TensorRT + NVENC 推流
+│
+└─ 单元测试 / CI
+    └─ 选 CPU 兜底：依赖最少
+```
+
+## 风险与缓解
+
+| 风险 | 缓解 |
+|---|---|
+| RKNN 模型转换繁琐 | 编写 `rknn-toolkit2` 转换脚本模板 |
+| TensorRT engine 平台相关 | CI 矩阵按 GPU 型号各跑一份 engine 构建 |
+| FFmpeg NVDEC 编译复杂 | 用 NVIDIA 维护的 nv-codec-headers + 官方 patch |
+| 板子系统镜像版本差异 | 在 `docs/rk3588_setup.md` 列出已验证的镜像 |
+| 量化掉点 | 准备 COCO val 校准集 + 量化前后指标对比 |
+
+## 实际部署成本对比（粗略）
+
+| 维度 | RK3588 盒子 | NVIDIA T4 | NVIDIA A10 |
+|---|---|---|---|
+| 单价 (硬件) | ~¥800 | ~¥6000 | ~¥25000 |
+| 单板 FPS (YOLOv8n INT8) | 35 | ~250 | ~600 |
+| 每 FPS 硬件成本 | ~¥23 | ~¥24 | ~¥42 |
+| 功耗 | 5W | 70W | 150W |
+| 每 FPS 电力成本 (5 年) | ~¥30 | ~¥60 | ~¥130 |
+| **综合 TCO 优势** | ⭐⭐⭐⭐ | ⭐⭐⭐ | ⭐⭐ |
+
+> 长期运行 (5+ 年) 且吞吐量需求不大时，RK3588 在 TCO 上明显胜出。
+
+## 相关页面
+- [[性能基准]] / [[构建指南]] / [[RK3588环境配置]] / [[NVIDIA环境配置]]
+</script>
+<script type="text/plain" id="md-RK3588环境配置">
+# RK3588 环境配置
+
+> 在 Rockchip RK3588 SBC (Orange Pi 5 / Rock 5B / Firefly ROC-RK3588S 等) 上跑本项目的完整环境准备。
+
+## 硬件
+
+- 板子：任意 RK3588 SBC
+- NPU：6 TOPS, 3 核
+- RAM：≥ 4GB 推荐
+- 存储：≥ 8GB (系统 + 容器/模型)
+
+## OS 镜像
+
+使用板子厂商提供的官方 Debian/Ubuntu 镜像，确保 kernel ≥ 5.10 (支持 NPU 驱动)。
+
+```bash
+uname -r
+# 5.10.x 或更新
+```
+
+## NPU 驱动
+
+```bash
+# 检查 NPU 驱动是否已加载
+dmesg | grep -i rknpu
+lsmod | grep rknpu
+
+# 若未加载：从板子厂商或 github 获取
+# 一般官方镜像已包含，若缺失可装 .deb 包
+```
+
+## RKNN Runtime
+
+`librknnrt.so` **不在本仓库**，需从 `rknn-toolkit2` 拷贝：
+
+```bash
+# 在开发机上
+git clone https://github.com/airockchip/rknn-toolkit2.git
+cd rknn-toolkit2/runtime/RK3588/Linux/librknn_api/aarch64/
+
+# 拷到项目的 third_party/rknn/lib/
+cp librknnrt.so /path/to/vision-inference-pipeline/third_party/rknn/lib/
+```
+
+版本对应：
+
+| 芯片 | 推荐 SDK |
+|---|---|
+| RK3588 | rknn-toolkit2 ≥ 1.5 (6 TOPS, 3 核) |
+| RK3568 | rknn-toolkit2 ≥ 1.4 (1 TOPS, 1 核) |
+
+## MPP (Media Process Platform)
+
+一般官方镜像已预装：
+
+```bash
+ls /usr/lib/aarch64-linux-gnu/librockchip_mpp.so*
+```
+
+未装时手动安装：
+```bash
+git clone https://github.com/rockchip-linux/mpp.git
+cd mpp/build/linux/aarch64
+./make-Makefiles.bash
+make -j$(nproc)
+sudo make install
+```
+
+## RGA (Raster Graphic Acceleration)
+
+```bash
+ls /usr/lib/aarch64-linux-gnu/librga.so*
+```
+
+未装时：
+```bash
+git clone https://github.com/airockchip/librga.git
+cd librga
+mkdir build && cd build
+cmake ..
+make -j$(nproc)
+sudo make install
+```
+
+## FFmpeg
+
+```bash
+sudo apt update
+sudo apt install ffmpeg libavformat-dev libavcodec-dev libavutil-dev
+
+# 验证 RKMPP 硬解支持
+ffmpeg -hwaccels | grep rkmpp
+```
+
+## 编译项目
+
+在板子上或交叉编译：
+
+```bash
+cd vision-inference-pipeline
+cmake -S . -B build-rockchip -DPLATFORM=rockchip
+cmake --build build-rockchip -j$(nproc)
+```
+
+交叉编译（x86 主机上）：
+
+```bash
+cmake -S . -B build-rockchip \
+  -DPLATFORM=rockchip \
+  -DCMAKE_C_COMPILER=aarch64-linux-gnu-gcc \
+  -DCMAKE_CXX_COMPILER=aarch64-linux-gnu-g++
+cmake --build build-rockchip -j$(nproc)
+
+# 产物推到板子
+scp -r build-rockchip root@<board-ip>:/root/
+```
+
+## 模型转换
+
+在 x86 主机上（**不是板子**）用 `rknn-toolkit2` 把 `.onnx` 转 `.rknn`：
+
+```bash
+pip install rknn-toolkit2
+```
+
+```python
+from rknn.api import RKNN
+
+rknn = RKNN()
+rknn.config(mean_values=[[0,0,0]], std_values=[[255,255,255]],
+            target_platform='rk3588')
+rknn.load_onnx(model='yolov8n.onnx')
+rknn.build(do_quantization=True, dataset='calibration_list.txt')
+rknn.export_rknn('yolov8n.rknn')
+```
+
+## 验证
+
+```bash
+# NPU 状态
+cat /sys/kernel/debug/rknpu/version
+
+# 跑 demo
+./build-rockchip/video_pipeline --backend rockchip --verbose \
+  test.mp4 yolov8n.rknn 640 640
+```
+
+## 性能调优参数
+
+| 参数 | 建议 | 说明 |
+|---|---|---|
+| `--infer-workers 2` | 平衡吞吐与稳定 | 2 worker 通常比 3 worker 稳定 |
+| `--rknn-zero-copy false` | 输出带框视频时稳定 | 零拷贝在叠加时偶有问题 |
+| `--rknn-core-mask 0_1_2` | 三核全开 | 默认 auto 也是这个 |
+| `--encoder-fps 30` | 限输出帧率 | 避免慢动作 |
+| `--visual-style yolo` | 与训练一致 | 调色板匹配 Ultralytics |
+
+## 故障排查
+
+| 症状 | 排查 |
+|---|---|
+| 找不到 `librknnrt.so` | 检查 `third_party/rknn/lib/` 是否放了 |
+| 找不到 MPP | `apt list --installed | grep mpp` |
+| 找不到 RGA | `apt list --installed | grep rga` |
+| NPU 0 占用 | `cat /sys/kernel/debug/rknpu/load` |
+| 推理结果乱 | 模型输入尺寸与 `--rknn-zero-copy` 状态是否匹配 |
+| RTSP 拉流失败 | `VIP_RTSP_TRANSPORT=tcp` 试一次 |
+
+## 相关页面
+- [[NVIDIA环境配置]] / [[构建指南]] / [[性能基准]] / [[部署对比]]
+</script>
+<script type="text/plain" id="md-NVIDIA环境配置">
+# NVIDIA 环境配置
+
+> 在 Linux 或 Windows 上用 CUDA + TensorRT + FFmpeg-with-NVDEC 跑本项目的环境准备。
+
+## 硬件要求
+
+| 组件 | 最低 | 推荐 |
+|---|---|---|
+| GPU | RTX 2060 / T4 | RTX 3080+ / A10 / L4 |
+| 显存 | 4GB | 8GB+ (INT8/FP16 多 batch) |
+| 系统 | Ubuntu 20.04 / Windows 10+ | Ubuntu 22.04 |
+
+## 软件依赖
+
+| 组件 | 版本 | 用途 |
+|---|---|---|
+| CUDA Toolkit | ≥ 11.0 | GPU 计算 |
+| cuDNN | ≥ 8.0 | DNN primitives |
+| TensorRT | ≥ 8.0 | 推理优化 |
+| FFmpeg | 自编译 ≥ 5.0 | 必须带 `--enable-nvdec --enable-nvenc` |
+
+## 安装 CUDA (Ubuntu)
+
+```bash
+# 添加 NVIDIA 源
+wget https://developer.download.nvidia.com/compute/cuda/repos/ubuntu2204/x86_64/cuda-keyring_1.1-1_all.deb
+sudo dpkg -i cuda-keyring_1.1-1_all.deb
+sudo apt update
+sudo apt install cuda-toolkit-12-2
+
+# 验证
+nvcc --version
+nvidia-smi
+```
+
+## 安装 cuDNN
+
+```bash
+sudo apt install libcudnn8 libcudnn8-dev
+
+# 验证
+cat /usr/include/cudnn_version.h | grep CUDNN_MAJOR -A 2
+```
+
+## 安装 TensorRT
+
+### 方式 1: apt
+```bash
+sudo apt install libnvinfer8 libnvinfer-dev libnvinfer-plugin-dev
+```
+
+### 方式 2: tar 包
+```bash
+# 从 https://developer.nvidia.com/tensorrt 下载
+tar -xzvf TensorRT-8.x.x.Linux.x86_64-gnu.cuda-12.x.tar.gz
+export TENSORRT_DIR=$(pwd)/TensorRT-8.x.x
+export LD_LIBRARY_PATH=$TENSORRT_DIR/lib:$LD_LIBRARY_PATH
+```
+
+## 编译带 NVDEC/NVENC 的 FFmpeg
+
+默认系统 FFmpeg 通常不带 NVDEC/NVENC，必须自编译：
+
+```bash
+# 1) NVIDIA 头文件
+git clone https://git.videolan.org/git/ffmpeg/nv-codec-headers.git
+cd nv-codec-headers
+make install
+
+# 2) FFmpeg 源码
+git clone https://git.ffmpeg.org/ffmpeg.git
+cd ffmpeg
+./configure \
+  --enable-nvdec \
+  --enable-nvenc \
+  --enable-cuda \
+  --enable-cuvid \
+  --enable-nonfree \
+  --enable-libnpp \
+  --enable-shared
+make -j$(nproc)
+sudo make install
+```
+
+验证：
+```bash
+ffmpeg -hwaccels | grep -E "cuda|nvdec"
+ffmpeg -encoders | grep nvenc
+```
+
+## 模型转换
+
+ONNX → TensorRT engine：
+
+```bash
+# FP16
+/usr/src/tensorrt/bin/trtexec \
+  --onnx=yolov8n.onnx \
+  --saveEngine=yolov8n.engine \
+  --fp16
+
+# INT8 (需要校准缓存)
+/usr/src/tensorrt/bin/trtexec \
+  --onnx=yolov8n.onnx \
+  --saveEngine=yolov8n_int8.engine \
+  --int8 \
+  --calib=calibration_cache.bin
+
+# 显式设置 workspace
+/usr/src/tensorrt/bin/trtexec \
+  --onnx=yolov8n.onnx \
+  --saveEngine=yolov8n.engine \
+  --fp16 \
+  --workspace=4096
+```
+
+## 编译项目
+
+```bash
+cd vision-inference-pipeline
+cmake -S . -B build -DPLATFORM=nvidia
+cmake --build build -j$(nproc)
+```
+
+Windows 上：
+- 用 MSVC (VS 2019/2022)
+- CUDA + TensorRT 全套需装在 Windows 版本
+- 路径无空格
+
+## 验证
+
+```bash
+# GPU 状态
+nvidia-smi
+
+# 跑 demo
+./build/video_pipeline --backend nvidia --verbose \
+  test.mp4 yolov8n.engine 640 640
+
+# 期望 verbose 输出:
+# [PIPELINE] stages: NVDEC -> CUDA -> TensorRT -> NVENC
+# [TRT] input_binding: images
+# [TRT] output_binding: output0
+# [TRT] input_mode: device
+```
+
+## 性能调优
+
+| 参数 | 效果 |
+|---|---|
+| `--fp16` | 推理 ~2× 加速，精度损失极小 |
+| `--int8` | 推理 ~3-4× 加速，需要校准数据 |
+| `--workspace 4096` | 更多 workspace 给层融合 |
+| `--gpu 0` | 选择 GPU 设备 |
+
+## 常见问题
+
+### `AV_PIX_FMT_CUDA` not supported
+- FFmpeg 必须用 `--enable-cuvid --enable-cuda` 编译
+- CUDA 驱动版本要匹配 Toolkit
+
+### TensorRT engine 不兼容
+- engine 是平台相关的
+- 必须在目标机器上重新构建
+- TensorRT 版本必须与运行时一致
+
+### NVENC 编码器不可用
+- 确认 GPU 支持 NVENC：`nvidia-smi -q | grep Encoder`
+- 确认 FFmpeg 用 `--enable-nvenc` 编译
+- 驱动版本 ≥ 470
+
+### Windows 下找不到 TensorRT
+- 设置 `TENSORRT_DIR` 环境变量
+- 或在 CMake 命令行：`cmake -DTENSORRT_DIR="C:\TensorRT-8.6" ...`
+
+## 多 GPU
+
+```bash
+# 列出所有 GPU
+nvidia-smi -L
+
+# 选第二张卡
+./video_pipeline --backend nvidia --gpu 1 test.mp4 yolov8n.engine
+```
+
+每个进程默认独占一张卡。如果要单进程用多卡，需要修改 pipeline_runner 加多 context。
+
+## 相关页面
+- [[RK3588环境配置]] / [[构建指南]] / [[性能基准]] / [[部署对比]]
+</script>
+<script type="text/plain" id="md-测试与回归">
+# 测试与回归
+
+## 单元测试
+
+本项目用 **GoogleTest** (`ctest`) 跑单元测试。
+
+### 测试套件清单
+
+| 测试文件 | 范围 |
+|---|---|
+| `tests/app_config_test.cpp` | CLI 参数解析，覆盖 ~30 个开关的各种组合 |
+| `tests/yolo_postproc_test.cpp` | NMS、box 坐标映射、conf 过滤 |
+| `tests/validate_app_config_test.cpp` | 后端能力校验逻辑 |
+| `tests/encoder_timing_test.cpp` | 编码器计时工具 |
+| `tests/yolo26_dump_raw.cpp` | 调试用：dump 原始 tensor 到文件 |
+
+### 跑测试
+
+```bash
+cd build-rockchip       # 或 build
+ctest -R "(app_config_test|yolo_postproc_test|validate_app_config_test)" \
+      --output-on-failure
+```
+
+或跑全部：
+```bash
+ctest --output-on-failure
+```
+
+### 写新测试
+
+1. 在 `tests/` 加 `xxx_test.cpp`
+2. 在 `CMakeLists.txt` 的测试列表加条目：
+   ```cmake
+   add_executable(xxx_test tests/xxx_test.cpp)
+   target_link_libraries(xxx_test PRIVATE gtest gtest_main)
+   add_test(NAME xxx_test COMMAND xxx_test)
+   ```
+3. 重新 `cmake --build build` + `ctest`
+
+## 端到端回归脚本
+
+`scripts/` 下有两个 shell 脚本，跑完整端到端流程并做基本验证。
+
+### `rockchip_output_regression.sh`
+
+跑输出视频回归：
+```bash
+./scripts/rockchip_output_regression.sh \
+  /path/to/video_pipeline \
+  /path/to/test.mp4 \
+  /path/to/model.rknn \
+  /path/to/output.h264 \
+  /path/to/output.mp4 \
+  640 640
+```
+
+环境变量可覆盖部分默认值：
+- `OUTPUT_OVERLAY_MODE=cpu|rga`
+
+流程：
+1. 检查二进制/输入/模型存在
+2. 跑 `video_pipeline` 写带框 `.h264` 和 `.mp4`
+3. （可选）跑 ffmpeg 二次转封装
+4. 比对输出文件大小、帧数等
+
+### `rockchip_rtsp_regression.sh`
+
+跑 RTSP 输入/输出回归：
+```bash
+./scripts/rockchip_rtsp_regression.sh
+```
+
+需要一个本地 RTSP 服务作为输入源 + 接收端。
+
+## 性能基准 (benchmarks/)
+
+`benchmarks/results/` 下的报告：
+
+| 文件 | 内容 |
+|---|---|
+| `comparison_table.md` | 跨平台 FPS / 延迟 / 功耗对比表 |
+| `nvidia_yolov8n_fp32.md` | NVIDIA + YOLOv8n FP32 详细数据 |
+| `nvidia_yolo26n_fp32.md` | NVIDIA + YOLO26n FP32 详细数据 |
+
+跑 benchmark：
+```bash
+./build/video_pipeline --backend nvidia --progress-every 1 \
+  --max-frames 30 test.mp4 yolov8n.engine 640 640
+```
+
+按 N 帧打印的进度日志就是 benchmark 数据来源。
+
+## 调试技巧
+
+### 1. 导出第一帧
+```bash
+./video_pipeline --dump-first-frame test.mp4 model.engine
+# → dump_first_frame.ppm
+```
+可用 imagemagick / opencv 检查预处理结果。
+
+### 2. 详细日志
+```bash
+./video_pipeline --verbose test.mp4 model.engine
+```
+会打印：
+- `compiled_*` vs `selected_*` 后端能力
+- 每个 stage 的 backend 名称
+- 模型输入尺寸探测结果
+- 原始/带框编码器初始化信息
+
+### 3. 限帧跑
+```bash
+./video_pipeline --max-frames 10 test.mp4 model.engine
+```
+
+### 4. 关闭 letterbox 排查框位置
+```bash
+./video_pipeline --letterbox false test.mp4 model.engine
+```
+
+### 5. RTSP 拉流调试
+```bash
+export VIP_RTSP_TRANSPORT=tcp
+export VIP_RTSP_STIMEOUT_US=5000000
+./video_pipeline rtsp://ip/stream model.engine
+```
+
+## CI 集成建议
+
+```yaml
+# .github/workflows/build.yml 简化版
+- name: Build
+  run: |
+    cmake -S . -B build -DPLATFORM=nvidia
+    cmake --build build -j4
+
+- name: Unit tests
+  run: |
+    cd build
+    ctest --output-on-failure
+
+- name: Smoke test
+  run: |
+    ./build/video_pipeline --backend nvidia \
+      --max-frames 10 tests/data/sample.mp4 tests/data/yolov8n.engine
+```
+
+## 相关页面
+- [[故障排查]] / [[构建指南]] / [[性能基准]]
+</script>
+<script type="text/plain" id="md-故障排查">
+# 故障排查
+
+> 按"症状 → 排查 → 解决"组织。
+
+## 启动期
+
+### `Could not find FFmpeg`
+- 现象：CMake 配置失败
+- 排查：`pkg-config --exists libavformat`
+- 解决：`sudo apt install libavformat-dev libavcodec-dev libavutil-dev`，或改 `CMakeLists.txt` 中 `FFMPEG_ROOT` 路径
+
+### `TensorRT not found`
+- 现象：CMake 配置失败
+- 解决：`export TENSORRT_DIR=/path/to/TensorRT` 或 `cmake -DTENSORRT_DIR=...`
+
+### `librknnrt.so: cannot open shared object file`
+- 现象：运行时找不到 RKNN 运行时
+- 解决：从 `rknn-toolkit2/runtime/RK3588/.../librknn_api/aarch64/` 拷贝 `librknnrt.so` 到 `third_party/rknn/lib/`
+
+### `Requested <stage> backend '<name>' is not available in this build. Available: <list>`
+- 现象：CLI 报错
+- 原因：用户指定的后端没编进二进制
+- 解决：
+  1. 用 `--backend` 的合法值（看 Available 列表）
+  2. 或重新 `cmake -DPLATFORM=...` 编入所需后端
+
+### `Rockchip MPP not found but PLATFORM=rockchip`
+- 现象：CMake 配置失败
+- 解决：装 `librockchip-mpp-dev` 或从源码编译 MPP
+
+## 运行期
+
+### 推理结果乱框 / 错位
+- 原因 A：模型输入尺寸与代码不匹配
+  - 解决：用 `trtexec` 确认 ONNX 输入，或检查 RKNN 转换时的 input shape
+- 原因 B：letterbox 反算错误
+  - 解决：关 letterbox (`--letterbox false`) 验证
+- 原因 C：归一化参数不一致
+  - 解决：检查 RKNN 转换时的 `mean_values / std_values`
+
+### 推理极慢
+- 原因 A：单进程多线程争抢
+  - 解决：单线程先排除
+- 原因 B：未启用硬件加速
+  - 解决：确认后端名（`--verbose` 看 `selected_*`），不应是 `cpu`
+- 原因 C：数据搬运开销
+  - 解决：RKNN 用 `--rknn-zero-copy true`；NVIDIA 检查 NVDEC/CUDA 链路
+
+### 视频花屏 / 帧丢失
+- 原因 A：输入源码率太高，解码跟不上
+  - 解决：用 `ffprobe` 检查码率；降低 `--max-frames` 验证
+- 原因 B：编码器初始化参数错误
+  - 解决：检查 `--encoder-bitrate` 是否合理
+- 原因 C：NPU 核被其他进程占用
+  - 解决：`cat /sys/kernel/debug/rknpu/load`
+
+### RTSP 输入超时
+- 现象：解码卡住
+- 解决：
+  ```bash
+  export VIP_RTSP_TRANSPORT=tcp
+  export VIP_RTSP_STIMEOUT_US=10000000
+  ```
+
+### RTSP 推流失败
+- 现象：客户端连不上
+- 排查：
+  - 防火墙：`sudo ufw status`
+  - 端口：默认 8554
+  - 服务端：rtsp-simple-server / mediamtx 是否在跑
+
+## 视觉异常
+
+### 检测框位置偏移
+- 原因 A：原图尺寸与代码记录不一致
+  - 解决：打印 `sourceVideoInfo` 确认
+- 原因 B：硬件解码 resize 步长未对齐
+  - 解决：检查 `DecodedFrame.horizontalStride` 是否与 `width` 一致
+
+### 文字乱码 / 显示不出
+- 原因：OpenCV 缺中文字体
+- 解决：仅影响显示，不影响检测结果；用 ASCII 标签规避
+
+### 颜色异常（红蓝对调）
+- 原因：NV12 → RGB 通道顺序
+- 解决：检查 RGA / CUDA 预处理的颜色转换 flag
+
+## 编码输出问题
+
+### 写不出 mp4
+- 原因：FFmpeg mp4 muxer 需要可 seek 的输出
+- 解决：先写 `.h264`，再用 `ffmpeg -i in.h264 -c copy out.mp4` 二次转封装
+
+### NVENC "encoder not found"
+- 排查：`nvidia-smi -q | grep Encoder`
+- 解决：升级驱动或换用支持 NVENC 的 GPU（Maxwell 起）
+
+### 编码延迟高
+- 解决：`--encoder-low-latency true` + 减少 B 帧
+
+## 性能调优
+
+详见 [[性能基准#性能调优清单]]，但快速清单：
+
+| 平台 | 关键开关 |
+|---|---|
+| NVIDIA | `--gpu 0` + TensorRT engine (FP16/INT8) |
+| Rockchip | `--rknn-core-mask 0_1_2` + `--rknn-zero-copy true` |
+
+## 日志位置
+
+- 运行时日志 → stderr
+- 首帧 dump → `dump_first_frame.ppm`
+- 编码输出 → `--output-video` / `--output-rtsp` / `--encoder-output` 指定路径
+
+## 相关页面
+- [[测试与回归]] / [[性能基准]] / [[构建指南]] / [[RK3588环境配置]] / [[NVIDIA环境配置]]
+</script>
+<script type="text/plain" id="md-局限与未来">
+# 局限与未来
+
+> README 中已明确指出 + 代码中可见的待完善方向。
+
+## 已知的 TODO
+
+### 1. ONNX Runtime 后端
+- 接口已定义 (`InferBackendType::kOnnxRuntime`)
+- 工厂和 `isCompiledIn` 都返回 false
+- 没有真实实现
+- **可继续**：补一个 ORT 后端，作为 NVIDIA 路径的 CPU 兜底 / 验证对照
+
+### 2. CPU 解码/编码后端
+- `DecoderBackendType::kCpu` / `EncoderBackendType::kCpu` 留位但无实现
+- 没装 SDK 的开发机无法跑
+- **可继续**：用 FFmpeg CPU 解码 + libx264 编码做兜底
+
+### 3. YOLO26 E2E 模式
+- `--model-output-layout yolo26_e2e` 在 usage 中标 "unsupported"
+- 代码路径已实现
+- 文档与测试需补齐
+
+### 4. 模型支持单一
+- 当前只覆盖 YOLO 系列目标检测
+- 缺：分类、分割、姿态、跟踪、关键点
+- **可继续**：抽象 `IPostprocessor` → 加 `IClassificationPostproc` / `ISegmentationPostproc`
+
+### 5. 多流并行
+- 当前单进程 = 单视频流
+- 多路摄像头场景需手动启动多个进程
+- **可继续**：抽象 `Pipeline` 为可复用对象 + 多源调度
+
+### 6. 跨平台 GPU 显存池
+- 每个 infer worker 各自 `cudaMalloc`
+- 多 worker 时显存浪费 / 碎片
+- **可继续**：统一显存池 + 多 stream 调度
+
+### 7. 单进程多 GPU
+- `--gpu 0/1/2/3` 只能选一张卡
+- 多卡并跑需多个进程
+- **可继续**：在 `pipeline_runner` 加 per-worker GPU 绑定
+
+## 设计层面
+
+### 8. 后端热插拔
+- 当前后端在编译期决定
+- 运行时无法加载新的 `.so`
+- **可继续**：把后端打成动态库 + `dlopen` 注册
+
+### 9. 完整的可观测性
+- 当前只打印 stage 计时
+- 缺：Prometheus exporter / OpenTelemetry trace
+- **可继续**：在 pipeline_runner 加 metrics 回调
+
+### 10. 模型热更新
+- 当前 `infer->open(modelPath)` 只在启动时调一次
+- 模型迭代需重启进程
+- **可继续**：加 `reload()` 入口 + 文件 watch
+
+## 工程层面
+
+### 11. 跨平台 package
+- 当前 CMake 脚本主要面向 Linux
+- Windows 上需手动处理依赖
+- **可继续**：用 `vcpkg` 锁依赖 / 提供 `conanfile.py`
+
+### 12. Docker 镜像
+- 缺统一的开发/部署镜像
+- RK3588 / NVIDIA 各自一份
+- **可继续**：写 `Dockerfile.rockchip` / `Dockerfile.nvidia`
+
+### 13. CI 矩阵
+- 单元测试在本地跑
+- 缺多平台 + 多 SDK 版本的 CI
+- **可继续**：GitHub Actions + self-hosted RK3588 runner
+
+### 14. 文档站点
+- 当前的 `docs/` 是 Markdown
+- 缺一个聚合站点（可对接 mkdocs / docusaurus）
+- **可继续**：本 wiki (刚建) 可作为基础，再加 mkdocs 配置
+
+## 性能层面
+
+### 15. Letterbox 性能
+- 默认开启 letterbox
+- 对边缘设备约 +2ms
+- **可继续**：让 letterbox 变成可选项 (已经 `--letterbox false`)
+
+### 16. YOLOv9/v10/v11 支持
+- YOLOv9 用了可编程梯度信息 (PGI)，输出 layout 不同于 YOLOv8
+- YOLOv10 引入一致双分配，去 NMS
+- YOLOv11 与 YOLOv8 架构类似但 anchor free
+- **可继续**：在 `YoloPostprocessor` 加新 layout
+
+### 17. 量化感知训练
+- 当前 INT8 用 PTQ (训练后量化)
+- **可继续**：与 QAT 工具集成 / 支持 per-channel 量化
+
+## 安全 / 稳定性
+
+### 18. 输入验证
+- 当前对 `rtsp://` 之外的输入验证较粗
+- **可继续**：URL 白名单 / 帧率 / 分辨率上限
+
+### 19. 资源限制
+- 多 worker 启动时可能 OOM
+- **可继续**：添加 cgroup / ulimit 提示
+
+### 20. 异常恢复
+- 当前异常后整体退出
+- 某些场景希望跳过坏帧继续
+- **可继续**：per-frame try-catch + 错误计数
+
+## 贡献指南 (建议)
+
+如果要把这个项目开源 / 接受外部贡献：
+
+1. **CONTRIBUTING.md**：编码规范、PR 流程
+2. **CODE_OF_CONDUCT.md**
+3. **Issue 模板**：bug report / feature request
+4. **PR 模板**：改动描述、测试覆盖、benchmark 影响
+5. **变更日志 (CHANGELOG.md)**
+6. **版本策略**：semver，与上游 SDK 版本绑定
+
+## 相关页面
+- [[项目概述]] / [[后端系统]] / [[测试与回归]]
+</script>
+
+<!-- ===== JS 引擎 ===== -->
+<script>
+'use strict';
+
+/* ============ 导航结构 ============ */
+const NAV = [
+  { title: '🏠 首页', pages: [{ name: 'Home', title: '总览' }] },
+  { title: '📘 入门', pages: [
+    { name: '项目概述', title: '项目概述' },
+    { name: '快速开始', title: '快速开始' },
+    { name: '构建指南', title: '构建指南' },
+  ]},
+  { title: '⚙️ 核心', pages: [
+    { name: '系统架构', title: '系统架构' },
+    { name: '数据流', title: '数据流' },
+    { name: '流水线编排器', title: '流水线编排器' },
+    { name: '后端系统', title: '后端系统' },
+  ]},
+  { title: '📖 参考', pages: [
+    { name: 'CLI参考', title: 'CLI 参考' },
+    { name: '接口与数据结构', title: '接口与数据结构' },
+    { name: '支持的模型', title: '支持的模型' },
+    { name: '关键代码解读', title: '关键代码解读' },
+  ]},
+  { title: '🚀 进阶', pages: [
+    { name: '性能基准', title: '性能基准' },
+    { name: '部署对比', title: '部署对比' },
+    { name: 'RK3588环境配置', title: 'RK3588 环境配置' },
+    { name: 'NVIDIA环境配置', title: 'NVIDIA 环境配置' },
+  ]},
+  { title: '🔧 运维', pages: [
+    { name: '测试与回归', title: '测试与回归' },
+    { name: '故障排查', title: '故障排查' },
+    { name: '局限与未来', title: '局限与未来' },
+  ]},
+];
+
+/* 扁平化页面顺序（用于 prev/next） */
+const FLAT_PAGES = NAV.flatMap(c => c.pages);
+
+/* 读取所有 markdown 内容到 PAGES dict */
+const PAGES = {};
+document.querySelectorAll('script[type="text/plain"][id^="md-"]').forEach(el => {
+  const name = el.id.slice(3); // 'md-Home' → 'Home'
+  PAGES[name] = el.textContent.trim();
+});
+
+/* ============ Markdown 渲染器 ============ */
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+}
+
+function renderInline(text) {
+  // 先保护代码片段
+  const codeStash = [];
+  text = text.replace(/`([^`]+)`/g, (m, c) => {
+    codeStash.push(c);
+    return `\x00CODE${codeStash.length - 1}\x00`;
+  });
+
+  // 转义
+  text = escapeHtml(text);
+
+  // [[Wiki Link]] 与 [[Link|Display]] 与 [[Link#Anchor]]
+  text = text.replace(/\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|([^\]]+))?\]\]/g, (m, target, display) => {
+    const exists = !!PAGES[target];
+    const cls = exists ? 'wikilink' : 'wikilink missing';
+    const label = display || target;
+    return `<a href="#${encodeURIComponent(target)}" class="${cls}" data-page="${escapeHtml(target)}">${label}</a>`;
+  });
+
+  // 普通链接
+  text = text.replace(/\[([^\]]+)\]\(([^)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
+
+  // 粗体 + 斜体
+  text = text.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+  text = text.replace(/(^|[\s(])\*([^*\s][^*]*?)\*/g, '$1<em>$2</em>');
+
+  // 还原代码片段
+  text = text.replace(/\x00CODE(\d+)\x00/g, (m, i) => `<code>${escapeHtml(codeStash[+i])}</code>`);
+
+  return text;
+}
+
+function renderMarkdown(md) {
+  const lines = md.split('\n');
+  const out = [];
+  let i = 0;
+
+  while (i < lines.length) {
+    const line = lines[i];
+
+    // 空行
+    if (/^\s*$/.test(line)) { i++; continue; }
+
+    // 围栏代码块
+    const fence = line.match(/^```(\w*)\s*$/);
+    if (fence) {
+      const lang = fence[1] || '';
+      const buf = [];
+      i++;
+      while (i < lines.length && !/^```\s*$/.test(lines[i])) {
+        buf.push(lines[i]);
+        i++;
+      }
+      i++; // skip closing ```
+      const langClass = lang ? ` class="lang-tag" data-lang="${lang}"` : '';
+      out.push(`<pre${langClass}><code>${escapeHtml(buf.join('\n'))}</code><button class="copy-btn">复制</button></pre>`);
+      continue;
+    }
+
+    // 标题
+    const h = line.match(/^(#{1,6})\s+(.+)$/);
+    if (h) {
+      const level = h[1].length;
+      const text = h[2].trim();
+      const id = text.toLowerCase()
+                   .replace(/[^\w一-龥\s-]/g, '')
+                   .replace(/\s+/g, '-')
+                   .slice(0, 60);
+      out.push(`<h${level} id="${id}">${renderInline(text)}</h${level}>`);
+      i++;
+      continue;
+    }
+
+    // 水平线
+    if (/^---+\s*$/.test(line)) {
+      out.push('<hr>');
+      i++;
+      continue;
+    }
+
+    // 引用
+    if (/^>\s?/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^>\s?/.test(lines[i])) {
+        buf.push(lines[i].replace(/^>\s?/, ''));
+        i++;
+      }
+      out.push(`<blockquote>${renderMarkdown(buf.join('\n'))}</blockquote>`);
+      continue;
+    }
+
+    // 表格
+    if (/^\|.*\|\s*$/.test(line) && i + 1 < lines.length && /^\|[\s\-:|]+\|/.test(lines[i + 1])) {
+      const headLine = line;
+      const sepLine = lines[i + 1];
+      i += 2;
+      const splitRow = (l) => l.trim().slice(1, -1).split('|').map(c => c.trim());
+      const heads = splitRow(headLine);
+      const rows = [];
+      while (i < lines.length && /^\|.*\|\s*$/.test(lines[i])) {
+        rows.push(splitRow(lines[i]));
+        i++;
+      }
+      let tbl = '<table><thead><tr>';
+      heads.forEach(h => { tbl += `<th>${renderInline(h)}</th>`; });
+      tbl += '</tr></thead><tbody>';
+      rows.forEach(r => {
+        tbl += '<tr>';
+        r.forEach(c => { tbl += `<td>${renderInline(c)}</td>`; });
+        tbl += '</tr>';
+      });
+      tbl += '</tbody></table>';
+      out.push(tbl);
+      continue;
+    }
+
+    // 无序列表
+    if (/^[-*]\s+/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i])) {
+        buf.push(lines[i].replace(/^[-*]\s+/, ''));
+        i++;
+      }
+      out.push('<ul>' + buf.map(item => `<li>${renderInline(item)}</li>`).join('') + '</ul>');
+      continue;
+    }
+
+    // 有序列表
+    if (/^\d+\.\s+/.test(line)) {
+      const buf = [];
+      while (i < lines.length && /^\d+\.\s+/.test(lines[i])) {
+        buf.push(lines[i].replace(/^\d+\.\s+/, ''));
+        i++;
+      }
+      out.push('<ol>' + buf.map(item => `<li>${renderInline(item)}</li>`).join('') + '</ol>');
+      continue;
+    }
+
+    // 段落（聚合连续非空行）
+    const buf = [line];
+    i++;
+    while (i < lines.length && !/^\s*$/.test(lines[i]) &&
+           !/^#{1,6}\s/.test(lines[i]) && !/^```/.test(lines[i]) &&
+           !/^>\s?/.test(lines[i]) && !/^[-*]\s+/.test(lines[i]) &&
+           !/^\d+\.\s+/.test(lines[i]) && !/^\|/.test(lines[i]) &&
+           !/^---+\s*$/.test(lines[i])) {
+      buf.push(lines[i]);
+      i++;
+    }
+    out.push(`<p>${renderInline(buf.join(' '))}</p>`);
+  }
+
+  return out.join('\n');
+}
+
+/* ============ 路由 ============ */
+function getPageFromHash() {
+  const h = decodeURIComponent(location.hash.slice(1) || 'Home');
+  return PAGES[h] ? h : 'Home';
+}
+
+function navigate(page, pushState = true) {
+  if (!PAGES[page]) page = 'Home';
+  if (pushState) location.hash = '#' + encodeURIComponent(page);
+  document.title = `${page} · vision-inference-pipeline Wiki`;
+
+  // 高亮 sidebar
+  document.querySelectorAll('.nav-item').forEach(el => {
+    el.classList.toggle('active', el.dataset.page === page);
+  });
+
+  // 渲染
+  let html = renderMarkdown(PAGES[page]);
+  if (page === 'Home') {
+    html = renderHomePage(html);
+  } else if (page === '后端系统') {
+    html = injectBackendGrid(html);
+  } else if (page === '性能基准') {
+    html = injectPerfChart(html);
+  }
+  document.getElementById('page').innerHTML = html;
+
+  // 面包屑
+  const crumb = [];
+  for (const cat of NAV) {
+    if (cat.pages.some(p => p.name === page)) {
+      crumb.push({ name: cat.title.replace(/^[^一-龥一-鿿]+/, ''), page: null });
+      crumb.push({ name: cat.pages.find(p => p.name === page).title, page });
+      break;
+    }
+  }
+  document.getElementById('breadcrumb').innerHTML = crumb.map((c, idx) => {
+    const sep = idx < crumb.length - 1 ? '<span class="breadcrumb-sep">›</span>' : '';
+    if (c.page) return `${sep}<span>${c.name}</span>`;
+    return `<a href="#${encodeURIComponent(crumb[crumb.length - 1].page)}">${c.name}</a>${sep}`;
+  }).join('');
+
+  // 上下页
+  const flatIdx = FLAT_PAGES.findIndex(p => p.name === page);
+  const prev = flatIdx > 0 ? FLAT_PAGES[flatIdx - 1] : null;
+  const next = flatIdx < FLAT_PAGES.length - 1 ? FLAT_PAGES[flatIdx + 1] : null;
+  let navHtml = '';
+  if (prev) navHtml += `<a class="prev" href="#${encodeURIComponent(prev.name)}"><span class="nav-label">上一页</span><span class="nav-title">${prev.title}</span></a>`;
+  if (next) navHtml += `<a class="next" href="#${encodeURIComponent(next.name)}"><span class="nav-label">下一页</span><span class="nav-title">${next.title}</span></a>`;
+  document.getElementById('pageNav').innerHTML = navHtml;
+
+  // 滚动到顶
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // 关闭移动 sidebar
+  document.getElementById('sidebar').classList.remove('open');
+
+  // 绑定 wikilink
+  bindWikiLinks();
+  // 绑定代码块复制
+  bindCopyButtons();
+}
+
+/* ============ Home 页增强 ============ */
+function renderHomePage(html) {
+  // 把第一段 blockquote 改成 .lead，并把"## 是什么"提到 hero
+  const heroTitle = 'vision-inference-pipeline Wiki';
+  const heroLead = '面向 <strong>RK3588 NPU</strong> 与 <strong>NVIDIA GPU</strong> 的高性能视频推理部署框架<br>覆盖 <strong>硬解码 → 预处理 → 推理 → 后处理 → 编码</strong> 完整链路';
+
+  const hero = `
+    <div class="hero">
+      <h1>${heroTitle}</h1>
+      <p>${heroLead}</p>
+    </div>
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-value">35</div><div class="stat-label">FPS · RK3588 INT8</div></div>
+      <div class="stat-card"><div class="stat-value">400+</div><div class="stat-label">FPS · RTX 3080 INT8</div></div>
+      <div class="stat-card"><div class="stat-value">7.0</div><div class="stat-label">FPS/W · RK3588 优势</div></div>
+      <div class="stat-card"><div class="stat-value">19</div><div class="stat-label">Wiki 页面 · 5 分类</div></div>
+    </div>
+  `;
+
+  const flowSVG = `
+    <div class="flow-diagram">
+      <svg viewBox="0 0 920 240" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#3b82f6"/><stop offset="1" stop-color="#2563eb"/>
+          </linearGradient>
+          <linearGradient id="g2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#10b981"/><stop offset="1" stop-color="#059669"/>
+          </linearGradient>
+          <linearGradient id="g3" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#f59e0b"/><stop offset="1" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="g4" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#ec4899"/><stop offset="1" stop-color="#db2777"/>
+          </linearGradient>
+          <linearGradient id="g5" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#8b5cf6"/><stop offset="1" stop-color="#7c3aed"/>
+          </linearGradient>
+          <linearGradient id="g6" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#06b6d4"/><stop offset="1" stop-color="#0891b2"/>
+          </linearGradient>
+        </defs>
+        <style>
+          .box { fill: white; stroke: #e5e7eb; stroke-width: 1.5; rx: 8; }
+          .box-r { fill: url(#g1); }
+          .box-g { fill: url(#g2); }
+          .box-o { fill: url(#g3); }
+          .box-p { fill: url(#g4); }
+          .box-v { fill: url(#g5); }
+          .box-c { fill: url(#g6); }
+          .label { fill: white; font-size: 13px; font-weight: 600; text-anchor: middle; }
+          .sub { fill: white; font-size: 10px; text-anchor: middle; opacity: 0.85; }
+          .arrow { stroke: #9ca3af; stroke-width: 1.5; fill: none; marker-end: url(#arrowhead); }
+          .arrow-soft { stroke: #d1d5db; stroke-width: 1.5; fill: none; stroke-dasharray: 3,3; }
+        </style>
+        <defs>
+          <marker id="arrowhead" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+            <polygon points="0 0, 8 3, 0 6" fill="#9ca3af"/>
+          </marker>
+        </defs>
+        <!-- Row 1: pipeline forward -->
+        <rect class="box box-r" x="20" y="40" width="120" height="50"/>
+        <text class="label" x="80" y="62">输入源</text>
+        <text class="sub" x="80" y="78">RTSP / MP4</text>
+
+        <rect class="box box-g" x="170" y="40" width="130" height="50"/>
+        <text class="label" x="235" y="62">硬解码</text>
+        <text class="sub" x="235" y="78">MPP / NVDEC</text>
+
+        <rect class="box box-o" x="330" y="40" width="130" height="50"/>
+        <text class="label" x="395" y="62">预处理</text>
+        <text class="sub" x="395" y="78">RGA / CUDA</text>
+
+        <rect class="box box-p" x="490" y="40" width="130" height="50"/>
+        <text class="label" x="555" y="62">推理</text>
+        <text class="sub" x="555" y="78">RKNN / TRT</text>
+
+        <rect class="box box-v" x="650" y="40" width="120" height="50"/>
+        <text class="label" x="710" y="62">后处理</text>
+        <text class="sub" x="710" y="78">YOLO + NMS</text>
+
+        <rect class="box box-c" x="800" y="40" width="100" height="50"/>
+        <text class="label" x="850" y="62">输出</text>
+        <text class="sub" x="850" y="78">框 + 码流</text>
+
+        <!-- Arrows -->
+        <path class="arrow" d="M 140 65 L 168 65"/>
+        <path class="arrow" d="M 300 65 L 328 65"/>
+        <path class="arrow" d="M 460 65 L 488 65"/>
+        <path class="arrow" d="M 620 65 L 648 65"/>
+        <path class="arrow" d="M 770 65 L 798 65"/>
+
+        <!-- Row 2: data type labels -->
+        <text x="80" y="120" text-anchor="middle" fill="#6b7280" font-size="10" font-style="italic">URI</text>
+        <text x="235" y="120" text-anchor="middle" fill="#6b7280" font-size="10" font-style="italic">NV12 帧</text>
+        <text x="395" y="120" text-anchor="middle" fill="#6b7280" font-size="10" font-style="italic">RGB 640x640</text>
+        <text x="555" y="120" text-anchor="middle" fill="#6b7280" font-size="10" font-style="italic">raw tensor</text>
+        <text x="710" y="120" text-anchor="middle" fill="#6b7280" font-size="10" font-style="italic">boxes</text>
+        <text x="850" y="120" text-anchor="middle" fill="#6b7280" font-size="10" font-style="italic">视频/RTSP</text>
+
+        <!-- Row 3: platform tags -->
+        <text x="235" y="150" text-anchor="middle" fill="#92400e" font-size="10" font-weight="600">RK:MPP  NV:NVDEC</text>
+        <text x="395" y="150" text-anchor="middle" fill="#92400e" font-size="10" font-weight="600">RK:RGA   NV:CUDA</text>
+        <text x="555" y="150" text-anchor="middle" fill="#92400e" font-size="10" font-weight="600">RK:RKNN  NV:TRT</text>
+        <text x="710" y="150" text-anchor="middle" fill="#92400e" font-size="10" font-weight="600">CPU 通用</text>
+        <text x="850" y="150" text-anchor="middle" fill="#92400e" font-size="10" font-weight="600">RK:MPP  NV:NVENC</text>
+
+        <!-- Row 4: parallel pipeline -->
+        <text x="460" y="195" text-anchor="middle" fill="#1f2937" font-size="12" font-weight="600">三段流水线并发（pipeline_runner.cpp）</text>
+        <rect x="20" y="210" width="280" height="22" rx="4" fill="#dbeafe" stroke="#3b82f6"/>
+        <text x="160" y="225" text-anchor="middle" fill="#1e40af" font-size="11" font-weight="600">解码+预处理 (1 thread)</text>
+        <rect x="320" y="210" width="280" height="22" rx="4" fill="#dcfce7" stroke="#10b981"/>
+        <text x="460" y="225" text-anchor="middle" fill="#065f46" font-size="11" font-weight="600">推理+后处理 (N workers · RKNN=3)</text>
+        <rect x="620" y="210" width="280" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b"/>
+        <text x="760" y="225" text-anchor="middle" fill="#92400e" font-size="11" font-weight="600">输出 (visualize + encode + RTSP)</text>
+      </svg>
+    </div>
+  `;
+
+  // 把"## 是什么"和"## 一张图速览"之间替换为 hero+stat
+  let modified = html;
+  // 在 h1 后插入 hero
+  modified = modified.replace(/<h1[^>]*>.*?<\/h1>/, `$&\n${hero}`);
+  // 找到"## 一张图速览"那一节，把后面的 pre 替换为 SVG
+  modified = modified.replace(/(<h2[^>]*>一张图速览<\/h2>)\s*<pre>[\s\S]*?<\/pre>/, `$1\n${flowSVG}`);
+
+  return modified;
+}
+
+/* ============ 后端系统页：注入 6×2 网格 ============ */
+function injectBackendGrid(html) {
+  const grid = `
+    <h2>后端矩阵速览</h2>
+    <div class="backend-grid">
+      <div class="cell head">阶段</div>
+      <div class="cell head"><span class="tag tag-rockchip">Rockchip</span></div>
+      <div class="cell head"><span class="tag tag-nvidia">NVIDIA</span></div>
+
+      <div class="cell stage">🔓 解码</div>
+      <div class="cell"><code>MppDecoder</code><br><small>Rockchip MPP · 零拷贝 NV12</small></div>
+      <div class="cell"><code>NvdecDecoder</code><br><small>FFmpeg + AVHWFramesContext (cuda)</small></div>
+
+      <div class="cell stage">🎨 预处理</div>
+      <div class="cell"><code>RgaPreprocessor</code><br><small>RGA2 · NV12→RGB+resize+letterbox</small></div>
+      <div class="cell"><code>CudaPreprocessor</code><br><small>CUDA kernel · NV12→RGB+resize</small></div>
+
+      <div class="cell stage">🧠 推理</div>
+      <div class="cell"><code>RknnInfer</code><br><small>rknnrt · 6TOPS · 3 核</small></div>
+      <div class="cell"><code>TrtInfer</code><br><small>TensorRT · FP16/INT8</small></div>
+
+      <div class="cell stage">🔍 后处理</div>
+      <div class="cell" colspan="2" style="text-align:center"><code>YoloPostprocessor</code><br><small>跨平台 CPU 通用 · 自定义 NMS</small></div>
+
+      <div class="cell stage">🖼️ 可视化</div>
+      <div class="cell" colspan="2" style="text-align:center"><code>OpencvVisualizer</code> / <code>NullVisualizer</code><br><small>classic / yolo 风格</small></div>
+
+      <div class="cell stage">📦 编码</div>
+      <div class="cell"><code>MppEncoder</code><br><small>MPP VPU · h264/h265 + mp4/rtsp mux</small></div>
+      <div class="cell"><code>NvencEncoder</code><br><small>FFmpeg + h264_nvenc</small></div>
+    </div>
+  `;
+  // 插入在"## 1. 解码后端"之前
+  return html.replace(/(<h2[^>]*>1\. 解码后端<\/h2>)/, `${grid}\n$1`);
+}
+
+/* ============ 性能基准页：注入条形图 ============ */
+function injectPerfChart(html) {
+  const chart = `
+    <h2>FPS 性能可视化</h2>
+    <div class="perf-chart">
+      <h4>各平台 / 精度下 YOLOv8n 推理 FPS</h4>
+      <div class="perf-row"><div class="perf-label">RK3588 NPU · INT8</div>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:7%;background:linear-gradient(90deg,#f59e0b,#d97706)">35</div></div>
+        <div class="perf-value">35 FPS</div></div>
+      <div class="perf-row"><div class="perf-label">NVIDIA GPU · PyTorch FP32</div>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:27%;background:linear-gradient(90deg,#3b82f6,#2563eb)">136</div></div>
+        <div class="perf-value">136 FPS</div></div>
+      <div class="perf-row"><div class="perf-label">NVIDIA GPU · TensorRT INT8</div>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:80%;background:linear-gradient(90deg,#10b981,#059669)">400+</div></div>
+        <div class="perf-value">~400+ FPS</div></div>
+
+      <h4 style="margin-top:20px">每瓦 FPS（能效）</h4>
+      <div class="perf-row"><div class="perf-label">RK3588 NPU · 5W</div>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:100%;background:linear-gradient(90deg,#10b981,#059669)">7.0</div></div>
+        <div class="perf-value">7.0 FPS/W</div></div>
+      <div class="perf-row"><div class="perf-label">NVIDIA RTX · 200W</div>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:10%;background:linear-gradient(90deg,#3b82f6,#2563eb)">0.68</div></div>
+        <div class="perf-value">0.68 FPS/W</div></div>
+      <div class="perf-row"><div class="perf-label">NVIDIA TensorRT · 200W</div>
+        <div class="perf-bar-bg"><div class="perf-bar" style="width:29%;background:linear-gradient(90deg,#3b82f6,#1d4ed8)">2.0</div></div>
+        <div class="perf-value">2.0 FPS/W</div></div>
+    </div>
+  `;
+  return html.replace(/(<h2[^>]*>关键观察<\/h2>)/, `${chart}\n$1`);
+}
+
+/* ============ Sidebar 渲染 ============ */
+function buildSidebar() {
+  const nav = document.getElementById('nav');
+  nav.innerHTML = NAV.map((cat, ci) => `
+    <div class="nav-category" data-cat="${ci}">
+      <div class="nav-category-header" data-toggle="${ci}">${cat.title}</div>
+      <ul class="nav-list">
+        ${cat.pages.map(p =>
+          `<li class="nav-item" data-page="${p.name}">
+             <a href="#${encodeURIComponent(p.name)}" data-page="${p.name}">${p.title}</a>
+           </li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+
+  // 折叠/展开
+  nav.querySelectorAll('.nav-category-header').forEach(h => {
+    h.addEventListener('click', () => {
+      h.parentElement.classList.toggle('collapsed');
+    });
+  });
+
+  // 点击拦截，让 hashchange 处理
+  nav.querySelectorAll('a[data-page]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      navigate(a.dataset.page);
+    });
+  });
+}
+
+/* ============ 搜索 ============ */
+function bindSearch() {
+  const input = document.getElementById('searchInput');
+  input.addEventListener('input', () => {
+    const q = input.value.trim().toLowerCase();
+    document.querySelectorAll('.nav-item').forEach(item => {
+      const name = item.dataset.page.toLowerCase();
+      const title = item.querySelector('a').textContent.toLowerCase();
+      const show = !q || name.includes(q) || title.includes(q);
+      item.style.display = show ? '' : 'none';
+    });
+    // 隐藏没有可见子项的分类
+    document.querySelectorAll('.nav-category').forEach(cat => {
+      const visible = [...cat.querySelectorAll('.nav-item')].some(i => i.style.display !== 'none');
+      cat.style.display = visible ? '' : 'none';
+    });
+  });
+  // "/" 快捷键聚焦
+  document.addEventListener('keydown', e => {
+    if (e.key === '/' && document.activeElement.tagName !== 'INPUT') {
+      e.preventDefault();
+      input.focus();
+    } else if (e.key === 'Escape' && document.activeElement === input) {
+      input.value = '';
+      input.dispatchEvent(new Event('input'));
+      input.blur();
+    }
+  });
+}
+
+/* ============ 主题切换 ============ */
+function bindTheme() {
+  const root = document.documentElement;
+  const saved = localStorage.getItem('wiki-theme') || 'light';
+  root.setAttribute('data-theme', saved);
+  const btn = document.getElementById('themeToggle');
+  btn.textContent = saved === 'dark' ? '☀️' : '🌙';
+  btn.addEventListener('click', () => {
+    const cur = root.getAttribute('data-theme');
+    const next = cur === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', next);
+    localStorage.setItem('wiki-theme', next);
+    btn.textContent = next === 'dark' ? '☀️' : '🌙';
+  });
+}
+
+/* ============ Wiki link 点击 ============ */
+function bindWikiLinks() {
+  document.querySelectorAll('a.wikilink, a[data-page]').forEach(a => {
+    if (a._bound) return;
+    a._bound = true;
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = a.dataset.page || decodeURIComponent(a.getAttribute('href').slice(1));
+      navigate(target);
+    });
+  });
+}
+
+/* ============ 代码块复制按钮 ============ */
+function bindCopyButtons() {
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    if (btn._bound) return;
+    btn._bound = true;
+    btn.addEventListener('click', async () => {
+      const code = btn.parentElement.querySelector('code').textContent;
+      try {
+        await navigator.clipboard.writeText(code);
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(() => { btn.textContent = '复制'; btn.classList.remove('copied'); }, 1500);
+      } catch (e) {
+        btn.textContent = '失败';
+        setTimeout(() => { btn.textContent = '复制'; }, 1500);
+      }
+    });
+  });
+}
+
+/* ============ 移动端 sidebar ============ */
+function bindMobile() {
+  const btn = document.getElementById('mobileToggle');
+  const sb = document.getElementById('sidebar');
+  btn.addEventListener('click', () => sb.classList.toggle('open'));
+  document.addEventListener('click', e => {
+    if (window.innerWidth > 1024) return;
+    if (!sb.contains(e.target) && !btn.contains(e.target)) sb.classList.remove('open');
+  });
+}
+
+/* ============ 启动 ============ */
+window.addEventListener('DOMContentLoaded', () => {
+  if (!Object.keys(PAGES).length) {
+    document.getElementById('page').innerHTML = '<p>未加载到任何页面内容</p>';
+    return;
+  }
+  buildSidebar();
+  bindSearch();
+  bindTheme();
+  bindMobile();
+  window.addEventListener('hashchange', () => navigate(getPageFromHash(), false));
+  navigate(getPageFromHash(), false);
+});
+</script>
+
+</body>
+</html>

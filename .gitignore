@@ -1,0 +1,45 @@
+# 父目录级别 .gitignore
+# 子目录 vision-inference-pipeline-main/ 内部还有一份自己的 .gitignore,会覆盖这里的规则
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# 编译产物 (用户从子目录 build,这里兜底)
+build*/
+*.o
+*.obj
+*.so
+*.dll
+*.dylib
+*.a
+*.lib
+*.exe
+*.pdb
+*.ilk
+*.exp
+
+# CMake
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+Makefile
+*.cmake
+!CMakeLists.txt
+
+# 模型权重 (体积大,不入库)
+*.rknn
+*.engine
+*.onnx
+*.pt
+*.weights
+
+# 日志和临时
+*.log
+tmp/
+temp/
+*.tmp
